@@ -15,7 +15,7 @@ Aturan: satu tugas = satu branch = satu commit (atau beberapa kecil). Chat AI ba
 - [ ] Supabase client + AuthProvider
 - [x] Halaman Register dan Login (RHF + Zod)
 - [x] ProtectedRoute dan AdminRoute
-- [ ] Layout dasar + bottom navigation
+- [x] Layout dasar + bottom navigation
 - [ ] Halaman Profil: tinggi, berat awal, berat target, tanggal target
 
 ## Fase 2 — Katalog gerakan (admin)
