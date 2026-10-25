@@ -8,19 +8,25 @@ Dipakai satu tangan, di gym, dengan tangan berkeringat dan waktu istirahat 60-90
 
 ## Referensi
 - <!-- TODO: 3-5 link/screenshot referensi yang kamu suka -->
+![alt text](image.png)
+![alt text](image-1.png)
+![alt text](image-2.png)
 
-## Warna (dark-first)
-| Token | Hex | Fungsi |
-|---|---|---|
-| `--bg` | `#0F0F0E` | latar halaman |
-| `--surface` | `#1A1A18` | card, sheet |
-| `--border` | `#2C2C29` | garis pemisah |
-| `--text` | `#EDEDE8` | teks utama |
-| `--muted` | `#8A8A82` | teks sekunder |
-| `--accent` | `#E8572A` | SATU-SATUNYA warna aksen: tombol utama, PR, progres |
-| `--success` | `#5BB381` | target tercapai |
-| `--danger` | `#D9534F` | error, hapus |
-
+## Warna (dark + light)
+| Token | Dark | Light | Fungsi |
+|---|---|---|---|
+| `--bg` | `#0A0A0A` | `#F5F5F2` | latar halaman |
+| `--surface` | `#181818` | `#FFFFFF` | card, sheet |
+| `--surface-2` | `#222222` | `#ECECE7` | input, chip, tombol nonaktif di dalam card |
+| `--border` | `#2E2E2E` | `#E1E1DB` | garis pemisah |
+| `--text` | `#F5F5F5` | `#0A0A0A` | teks utama |
+| `--muted` | `#8C8C8C` | `#6B6B6B` | teks sekunder |
+| `--accent` | `#DDEE5E` | `#DDEE5E` | latar tombol utama, kartu sorotan, progres terisi |
+| `--on-accent` | `#0A0A0A` | `#0A0A0A` | teks/ikon di atas `--accent` |
+| `--accent-ink` | `#DDEE5E` | `#5C6A00` | aksen sebagai teks, ikon, atau garis |
+| `--accent-dim` | `#4C5220` | `#E6EDB0` | trek progres kosong |
+| `--success` | `#4FC27E` | `#1F8A4C` | target tercapai |
+| `--danger` | `#F2564B` | `#C9372C` | error, hapus |
 Aturan: aksen dipakai hemat. Kalau semua elemen berwarna, tidak ada yang menonjol.
 
 ## Tipografi

@@ -4,7 +4,7 @@ Aturan: satu tugas = satu branch = satu commit (atau beberapa kecil). Chat AI ba
 
 ## Fase 0 — Setup
 - [ ] Init repo, `.gitignore`, `.env.example`, commit awal
-- [ ] Buat proyek Vite + React, pasang Tailwind
+- [x] Buat proyek Vite + React, pasang Tailwind
 - [ ] Pasang dependency inti: react-router-dom, supabase-js, react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, recharts, vitest
 - [ ] Taruh AGENTS.md, DESIGN.md, TODO.md, docs/
 - [ ] Buat proyek Supabase, isi `.env`
