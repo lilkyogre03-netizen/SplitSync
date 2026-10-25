@@ -1,1 +1,50 @@
 @import "tailwindcss";
+
+:root {
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE7;
+  --border: #E1E1DB;
+  --text: #0A0A0A;
+  --muted: #6B6B6B;
+  --accent: #DDEE5E;
+  --on-accent: #0A0A0A;
+  --accent-ink: #5C6A00;
+  --accent-dim: #E6EDB0;
+  --success: #1F8A4C;
+  --danger: #C9372C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0A0A0A;
+    --surface: #181818;
+    --surface-2: #222222;
+    --border: #2E2E2E;
+    --text: #F5F5F5;
+    --muted: #8C8C8C;
+    --accent: #DDEE5E;
+    --on-accent: #0A0A0A;
+    --accent-ink: #DDEE5E;
+    --accent-dim: #4C5220;
+    --success: #4FC27E;
+    --danger: #F2564B;
+  }
+}
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-dim: var(--accent-dim);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+}

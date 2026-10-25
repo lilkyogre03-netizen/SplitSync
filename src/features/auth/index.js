@@ -1,4 +1,6 @@
 export { AuthContext } from './AuthContext'
 export { AuthProvider } from './AuthProvider'
 export { useAuth } from './hooks/useAuth'
+export { LoginPage } from './LoginPage'
+export { RegisterPage } from './RegisterPage'
 export * from './api/authApi'
