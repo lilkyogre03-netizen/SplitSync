@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema } from '../../schemas/auth'
 import { useAuth } from './hooks/useAuth'
 import { getAuthErrorMessage } from './api/authApi'
 
-export function LoginPage({ onSwitchToRegister }) {
+export function LoginPage() {
   const { signIn } = useAuth()
   const [apiError, setApiError] = useState(null)
 
@@ -93,15 +94,13 @@ export function LoginPage({ onSwitchToRegister }) {
 
       <footer className="mt-8 text-center text-sm text-muted">
         Belum punya akun?{' '}
-        <button
-          type="button"
-          onClick={onSwitchToRegister}
+        <Link
+          to="/register"
           className="font-medium text-accent-ink hover:underline focus:outline-none"
         >
           Daftar sekarang
-        </button>
+        </Link>
       </footer>
     </div>
   )
 }
-

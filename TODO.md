@@ -14,7 +14,7 @@ Aturan: satu tugas = satu branch = satu commit (atau beberapa kecil). Chat AI ba
 - [ ] Migration: `profiles`, trigger auto-create profile, RLS, column privilege (role tidak bisa diubah user)
 - [ ] Supabase client + AuthProvider
 - [x] Halaman Register dan Login (RHF + Zod)
-- [ ] ProtectedRoute dan AdminRoute
+- [x] ProtectedRoute dan AdminRoute
 - [ ] Layout dasar + bottom navigation
 - [ ] Halaman Profil: tinggi, berat awal, berat target, tanggal target
 
