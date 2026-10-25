@@ -45,3 +45,6 @@ export async function signOutUser() {
   return await supabase.auth.signOut()
 }
 
+export { getAuthErrorMessage } from './authError'
+
+

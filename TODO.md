@@ -8,12 +8,12 @@ Aturan: satu tugas = satu branch = satu commit (atau beberapa kecil). Chat AI ba
 - [ ] Pasang dependency inti: react-router-dom, supabase-js, react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, recharts, vitest
 - [ ] Taruh AGENTS.md, DESIGN.md, TODO.md, docs/
 - [ ] Buat proyek Supabase, isi `.env`
-- [ ] Token desain ke `tailwind.config` / CSS variables
+- [x] Token desain ke `tailwind.config` / CSS variables
 
 ## Fase 1 — Auth dan profil
 - [ ] Migration: `profiles`, trigger auto-create profile, RLS, column privilege (role tidak bisa diubah user)
 - [ ] Supabase client + AuthProvider
-- [ ] Halaman Register dan Login (RHF + Zod)
+- [x] Halaman Register dan Login (RHF + Zod)
 - [ ] ProtectedRoute dan AdminRoute
 - [ ] Layout dasar + bottom navigation
 - [ ] Halaman Profil: tinggi, berat awal, berat target, tanggal target

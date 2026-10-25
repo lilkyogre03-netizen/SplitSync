@@ -23,7 +23,3 @@ dist-ssr
 *.sln
 *.sw?
 .env
-node_modules/
-vendor/
-.next/
-dist/
