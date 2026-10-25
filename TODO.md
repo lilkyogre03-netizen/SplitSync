@@ -16,7 +16,7 @@ Aturan: satu tugas = satu branch = satu commit (atau beberapa kecil). Chat AI ba
 - [x] Halaman Register dan Login (RHF + Zod)
 - [x] ProtectedRoute dan AdminRoute
 - [x] Layout dasar + bottom navigation
-- [ ] Halaman Profil: tinggi, berat awal, berat target, tanggal target
+- [x] Halaman Profil: tinggi, berat awal, berat target, tanggal target
 
 ## Fase 2 — Katalog gerakan (admin)
 - [ ] Migration: `master_exercises` + RLS (semua baca, admin tulis)

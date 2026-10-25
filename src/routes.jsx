@@ -4,8 +4,9 @@ import { AdminRoute } from './components/layout/AdminRoute'
 import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage, useAuth } from './features/auth'
+import { ProfilePage } from './features/profile'
 
-/* ─── Placeholder Pages ─────────────────────────────── */
+/* ─── Placeholder Pages ───────────────────────────────── */
 
 function HomePage() {
   const { user, profile } = useAuth()
@@ -40,36 +41,6 @@ function WeightPage() {
     <div className="p-4">
       <h1 className="text-xl font-bold text-text">Berat Badan</h1>
       <p className="mt-1 text-sm text-muted">Grafik tren berat (segera hadir)</p>
-    </div>
-  )
-}
-
-function ProfilePage() {
-  const { user, profile, signOut } = useAuth()
-  return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold text-text">Profil</h1>
-      <div className="mt-3 space-y-1.5 rounded-sm border border-border bg-surface p-3 text-sm">
-        <p className="text-text">
-          <span className="text-muted">Email: </span>
-          {user?.email}
-        </p>
-        <p className="text-text">
-          <span className="text-muted">Username: </span>
-          {profile?.username || '-'}
-        </p>
-        <p className="text-text">
-          <span className="text-muted">Peran: </span>
-          <span className="font-semibold text-accent-ink">{profile?.role || 'user'}</span>
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={() => signOut()}
-        className="mt-4 flex h-[52px] w-full items-center justify-center rounded-sm bg-surface-2 font-semibold text-text transition hover:text-danger active:scale-[0.98]"
-      >
-        Keluar
-      </button>
     </div>
   )
 }
