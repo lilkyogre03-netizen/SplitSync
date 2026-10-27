@@ -5,7 +5,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage, useAuth } from './features/auth'
 import { ProfilePage } from './features/profile'
-import { ExercisesPage } from './features/exercises'
+import { AdminExercisesPage, ExercisesPage } from './features/exercises'
 
 /* ─── Placeholder Pages ───────────────────────────────── */
 
@@ -15,13 +15,21 @@ function HomePage() {
     <div className="p-4">
       <h1 className="text-xl font-bold text-text">Beranda</h1>
       <p className="mt-1 text-sm text-muted">Halo, {profile?.username || user?.email}</p>
-      <div className="mt-4">
+      <div className="mt-4 flex flex-col gap-2">
         <Link
           to="/exercises"
           className="inline-flex h-10 items-center justify-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent"
         >
           Buka Katalog Gerakan
         </Link>
+        {profile?.role === 'admin' && (
+          <Link
+            to="/admin/exercises"
+            className="inline-flex h-10 items-center justify-center rounded-sm border border-accent bg-accent/10 px-4 text-xs font-semibold text-accent-ink transition hover:bg-accent/20"
+          >
+            Kelola Gerakan (Admin)
+          </Link>
+        )}
       </div>
     </div>
   )
@@ -58,19 +66,6 @@ function WeightPage() {
     <div className="p-4">
       <h1 className="text-xl font-bold text-text">Berat Badan</h1>
       <p className="mt-1 text-sm text-muted">Grafik tren berat (segera hadir)</p>
-    </div>
-  )
-}
-
-function AdminExercisesPage() {
-  const { profile } = useAuth()
-  return (
-    <div className="p-4">
-      <div className="inline-block rounded-sm bg-accent/20 px-2 py-0.5 text-xs font-semibold text-accent-ink">
-        Admin — {profile?.role}
-      </div>
-      <h1 className="mt-2 text-xl font-bold text-text">Kelola Gerakan</h1>
-      <p className="mt-1 text-sm text-muted">Placeholder katalog gerakan admin</p>
     </div>
   )
 }
