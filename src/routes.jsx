@@ -1,10 +1,11 @@
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Link, Navigate, RouterProvider } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { AdminRoute } from './components/layout/AdminRoute'
 import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage, useAuth } from './features/auth'
 import { ProfilePage } from './features/profile'
+import { ExercisesPage } from './features/exercises'
 
 /* ─── Placeholder Pages ───────────────────────────────── */
 
@@ -14,6 +15,14 @@ function HomePage() {
     <div className="p-4">
       <h1 className="text-xl font-bold text-text">Beranda</h1>
       <p className="mt-1 text-sm text-muted">Halo, {profile?.username || user?.email}</p>
+      <div className="mt-4">
+        <Link
+          to="/exercises"
+          className="inline-flex h-10 items-center justify-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent"
+        >
+          Buka Katalog Gerakan
+        </Link>
+      </div>
     </div>
   )
 }
@@ -21,8 +30,16 @@ function HomePage() {
 function WorkoutStartPage() {
   return (
     <div className="p-4">
-      <h1 className="text-xl font-bold text-text">Mulai Latihan</h1>
-      <p className="mt-1 text-sm text-muted">Halaman pilih rutinitas (segera hadir)</p>
+      <h1 className="text-xl font-bold text-text">Latihan</h1>
+      <p className="mt-1 text-sm text-muted">Pilih rutinitas atau eksplorasi katalog gerakan</p>
+      <div className="mt-4">
+        <Link
+          to="/exercises"
+          className="flex h-12 w-full items-center justify-center rounded-sm border border-border bg-surface-2 text-sm font-semibold text-text transition hover:border-accent active:scale-[0.98]"
+        >
+          Katalog Gerakan
+        </Link>
+      </div>
     </div>
   )
 }
@@ -76,6 +93,7 @@ const router = createBrowserRouter([
         children: [
           { path: '/', element: <HomePage /> },
           { path: '/workout/start', element: <WorkoutStartPage /> },
+          { path: '/exercises', element: <ExercisesPage /> },
           { path: '/nutrition', element: <NutritionPage /> },
           { path: '/weight', element: <WeightPage /> },
           { path: '/profile', element: <ProfilePage /> },
