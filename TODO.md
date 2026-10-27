@@ -22,7 +22,7 @@ Aturan: satu tugas = satu branch = satu commit (atau beberapa kecil). Chat AI ba
 - [ ] Migration: `master_exercises` + RLS (semua baca, admin tulis)
 - [ ] `seed.sql` isi 20-30 gerakan umum
 - [x] Halaman daftar gerakan + pencarian + filter otot
-- [ ] Halaman admin: tambah, edit, hapus gerakan (cegah duplikat nama)
+- [x] Halaman admin: tambah, edit, hapus gerakan (cegah duplikat nama)
 
 ## Fase 3 — Rutinitas
 - [ ] Migration: `routines`, `routine_exercises` + RLS
