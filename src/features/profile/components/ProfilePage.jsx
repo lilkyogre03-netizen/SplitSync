@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { LogOut } from 'lucide-react'
+import { ChevronRight, ClipboardList, LogOut } from 'lucide-react'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { updateProfile } from '../api/profileApi'
 import { profileSchema } from '../../../schemas/profile'
@@ -80,6 +81,20 @@ export function ProfilePage() {
         >
           <LogOut size={20} aria-hidden="true" />
         </button>
+      </div>
+
+      {/* Tautan akses sementara Rutinitas */}
+      <div className="mb-4">
+        <Link
+          to="/routines"
+          className="flex min-h-[48px] w-full items-center justify-between rounded-md border border-border bg-surface px-4 py-3 text-sm font-semibold text-text transition hover:border-accent active:scale-[0.98]"
+        >
+          <span className="flex items-center gap-2.5">
+            <ClipboardList size={18} className="text-accent-ink" aria-hidden="true" />
+            <span>Rutinitas</span>
+          </span>
+          <ChevronRight size={18} className="text-muted" aria-hidden="true" />
+        </Link>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -201,4 +216,3 @@ export function ProfilePage() {
     </div>
   )
 }
-
