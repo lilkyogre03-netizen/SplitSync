@@ -11,7 +11,7 @@ TanStack Query · Recharts · Supabase (Postgres, Auth, Storage, Edge Functions,
 
 ## Perintah
 - Dev: `npm run dev`
-- Build: `npm run build`
+- Build: `npm run build`                    
 - Lint: `npm run lint`
 - Test: `npm test`
 

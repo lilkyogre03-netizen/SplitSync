@@ -6,6 +6,7 @@ import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage, useAuth } from './features/auth'
 import { ProfilePage } from './features/profile'
 import { AdminExercisesPage, ExercisesPage } from './features/exercises'
+import { RoutineFormPlaceholderPage, RoutinesPage } from './features/routines'
 
 /* ─── Placeholder Pages ───────────────────────────────── */
 
@@ -18,14 +19,14 @@ function HomePage() {
       <div className="mt-4 flex flex-col gap-2">
         <Link
           to="/exercises"
-          className="inline-flex h-10 items-center justify-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent"
+          className="inline-flex h-12 items-center justify-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent"
         >
           Buka Katalog Gerakan
         </Link>
         {profile?.role === 'admin' && (
           <Link
             to="/admin/exercises"
-            className="inline-flex h-10 items-center justify-center rounded-sm border border-accent bg-accent/10 px-4 text-xs font-semibold text-accent-ink transition hover:bg-accent/20"
+            className="inline-flex h-12 items-center justify-center rounded-sm border border-accent bg-accent/10 px-4 text-xs font-semibold text-accent-ink transition hover:bg-accent/20"
           >
             Kelola Gerakan (Admin)
           </Link>
@@ -89,6 +90,15 @@ const router = createBrowserRouter([
           { path: '/', element: <HomePage /> },
           { path: '/workout/start', element: <WorkoutStartPage /> },
           { path: '/exercises', element: <ExercisesPage /> },
+          { path: '/routines', element: <RoutinesPage /> },
+          {
+            path: '/routines/new',
+            element: <RoutineFormPlaceholderPage mode="create" />,
+          },
+          {
+            path: '/routines/:id/edit',
+            element: <RoutineFormPlaceholderPage mode="edit" />,
+          },
           { path: '/nutrition', element: <NutritionPage /> },
           { path: '/weight', element: <WeightPage /> },
           { path: '/profile', element: <ProfilePage /> },
