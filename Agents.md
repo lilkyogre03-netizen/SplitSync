@@ -47,6 +47,18 @@ Lihat `docs/ARCHITECTURE.md`. Ringkas:
 3. Kerjakan satu tugas kecil saja.
 4. Setelah selesai, sebutkan file yang berubah dan cara mengujinya secara manual.
 
+## Mode belajar
+Aku sedang belajar dari kode yang kamu tulis. Setelah laporan akhir, tambahkan bagian
+"Penjelasan untuk dipelajari" berisi:
+1. Alur eksekusi dari aksi user sampai database dan kembali ke layar, urut per langkah,
+   menyebut nama file dan fungsinya.
+2. Tiap konsep/API yang baru dipakai (misalnya useFieldArray, supabase.rpc, invalidateQueries):
+   apa itu, kenapa dipakai di sini, plus contoh kecil.
+3. Kenapa kamu memilih pendekatan ini dibanding alternatif utamanya.
+4. Bagian mana yang memakai ulang fitur yang sudah ada (file dan fungsi apa).
+5. Tiga pertanyaan untuk menguji pemahamanku, jawabannya di bagian terpisah di bawah.
+Bahasa Indonesia sederhana. Istilah teknis tetap Inggris, dijelaskan singkat saat pertama muncul.
+
 ## Definisi selesai
 - Jalan di layar 360px tanpa scroll horizontal
 - Ada state loading, error, dan kosong

@@ -6,7 +6,7 @@ import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage, useAuth } from './features/auth'
 import { ProfilePage } from './features/profile'
 import { AdminExercisesPage, ExercisesPage } from './features/exercises'
-import { RoutineFormPlaceholderPage, RoutinesPage } from './features/routines'
+import { RoutineFormPage, RoutinesPage } from './features/routines'
 
 /* ─── Placeholder Pages ───────────────────────────────── */
 
@@ -93,11 +93,11 @@ const router = createBrowserRouter([
           { path: '/routines', element: <RoutinesPage /> },
           {
             path: '/routines/new',
-            element: <RoutineFormPlaceholderPage mode="create" />,
+            element: <RoutineFormPage />,
           },
           {
             path: '/routines/:id/edit',
-            element: <RoutineFormPlaceholderPage mode="edit" />,
+            element: <RoutineFormPage />,
           },
           { path: '/nutrition', element: <NutritionPage /> },
           { path: '/weight', element: <WeightPage /> },
