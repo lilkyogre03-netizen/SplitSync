@@ -7,6 +7,7 @@ import { LoginPage, RegisterPage, useAuth } from './features/auth'
 import { ProfilePage } from './features/profile'
 import { AdminExercisesPage, ExercisesPage } from './features/exercises'
 import { RoutineFormPage, RoutinesPage } from './features/routines'
+import { SessionPlaceholderPage, WorkoutStartPage } from './features/workout'
 
 /* ─── Placeholder Pages ───────────────────────────────── */
 
@@ -31,23 +32,6 @@ function HomePage() {
             Kelola Gerakan (Admin)
           </Link>
         )}
-      </div>
-    </div>
-  )
-}
-
-function WorkoutStartPage() {
-  return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold text-text">Latihan</h1>
-      <p className="mt-1 text-sm text-muted">Pilih rutinitas atau eksplorasi katalog gerakan</p>
-      <div className="mt-4">
-        <Link
-          to="/exercises"
-          className="flex h-12 w-full items-center justify-center rounded-sm border border-border bg-surface-2 text-sm font-semibold text-text transition hover:border-accent active:scale-[0.98]"
-        >
-          Katalog Gerakan
-        </Link>
       </div>
     </div>
   )
@@ -89,6 +73,7 @@ const router = createBrowserRouter([
         children: [
           { path: '/', element: <HomePage /> },
           { path: '/workout/start', element: <WorkoutStartPage /> },
+          { path: '/workout/:sessionId', element: <SessionPlaceholderPage /> },
           { path: '/exercises', element: <ExercisesPage /> },
           { path: '/routines', element: <RoutinesPage /> },
           {
