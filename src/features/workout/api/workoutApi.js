@@ -1,0 +1,206 @@
+import { supabase } from '../../../lib/supabase'
+
+export async function createWorkoutSession({ userId, routineId, splitType }) {
+  if (!userId) {
+    throw new Error('Sesi pengguna tidak ditemukan')
+  }
+
+  const trimmedSplit = (splitType ?? '').trim()
+  if (!trimmedSplit) {
+    throw new Error('Nama rutinitas tidak valid')
+  }
+
+  const { data, error } = await supabase
+    .from('workout_sessions')
+    .insert({
+      user_id: userId,
+      routine_id: routineId ?? null,
+      split_type: trimmedSplit,
+    })
+    .select('id, user_id, routine_id, split_type, session_date, started_at')
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+export async function fetchWorkoutSessionDetail(sessionId) {
+  if (!sessionId) {
+    return null
+  }
+
+  const { data, error } = await supabase
+    .from('workout_sessions')
+    .select(
+      `
+      id,
+      user_id,
+      routine_id,
+      split_type,
+      session_date,
+      started_at,
+      routines (
+        id,
+        name,
+        routine_exercises (
+          id,
+          exercise_id,
+          position,
+          target_sets,
+          target_reps_min,
+          target_reps_max,
+          master_exercises (
+            id,
+            name,
+            muscle_group
+          )
+        )
+      ),
+      workout_logs (
+        id,
+        session_id,
+        user_id,
+        exercise_id,
+        set_number,
+        weight_kg,
+        reps,
+        created_at,
+        master_exercises (
+          id,
+          name,
+          muscle_group
+        )
+      )
+    `
+    )
+    .eq('id', sessionId)
+    .maybeSingle()
+
+  if (error) {
+    // 22P02 = invalid UUID format in URL; treat as session not found
+    if (error.code === '22P02' || error.code === 'PGRST116') {
+      return null
+    }
+    throw error
+  }
+
+  if (!data) {
+    return null
+  }
+
+  const sortedRoutineExercises = [
+    ...(data.routines?.routine_exercises ?? []),
+  ].sort((a, b) => a.position - b.position)
+
+  const sortedLogs = [...(data.workout_logs ?? [])].sort(
+    (a, b) => a.set_number - b.set_number
+  )
+
+  let exercises = sortedRoutineExercises.map((item) => ({
+    id: item.id,
+    exercise_id: item.exercise_id,
+    position: item.position,
+    target_sets: item.target_sets,
+    target_reps_min: item.target_reps_min,
+    target_reps_max: item.target_reps_max,
+    exercise_name: item.master_exercises?.name || 'Gerakan',
+    muscle_group: item.master_exercises?.muscle_group || '',
+  }))
+
+  // Fallback if routine template was deleted later (on delete set null)
+  if (exercises.length === 0 && sortedLogs.length > 0) {
+    const seen = new Set()
+    exercises = sortedLogs
+      .filter((log) => {
+        if (seen.has(log.exercise_id)) return false
+        seen.add(log.exercise_id)
+        return true
+      })
+      .map((log, index) => ({
+        id: `fallback-${log.exercise_id}`,
+        exercise_id: log.exercise_id,
+        position: index,
+        target_sets: null,
+        target_reps_min: null,
+        target_reps_max: null,
+        exercise_name: log.master_exercises?.name || 'Gerakan',
+        muscle_group: log.master_exercises?.muscle_group || '',
+      }))
+  }
+
+  return {
+    id: data.id,
+    user_id: data.user_id,
+    routine_id: data.routine_id,
+    split_type: data.split_type,
+    session_date: data.session_date,
+    started_at: data.started_at,
+    exercises,
+    workout_logs: sortedLogs,
+  }
+}
+
+export async function insertWorkoutSet({
+  sessionId,
+  userId,
+  exerciseId,
+  setNumber,
+  weightKg,
+  reps,
+}) {
+  const { data, error } = await supabase
+    .from('workout_logs')
+    .insert({
+      session_id: sessionId,
+      user_id: userId,
+      exercise_id: exerciseId,
+      set_number: Number(setNumber),
+      weight_kg: Number(weightKg),
+      reps: Number(reps),
+    })
+    .select(
+      'id, session_id, user_id, exercise_id, set_number, weight_kg, reps, created_at'
+    )
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+export function getWorkoutErrorMessage(error, action = 'fetch') {
+  if (!error) return ''
+
+  const code = error.code || ''
+
+  if (code === '42501') {
+    return 'Kamu tidak memiliki izin untuk mengakses sesi latihan ini.'
+  }
+
+  if (code === '23505') {
+    return 'Nomor set ini sudah tercatat. Muat ulang halaman lalu coba lagi.'
+  }
+
+  if (code === '23503') {
+    if (action === 'save_set') {
+      return 'Sesi atau gerakan tidak ditemukan. Muat ulang halaman lalu coba lagi.'
+    }
+    return 'Rutinitas ini sudah tidak tersedia. Muat ulang halaman lalu coba lagi.'
+  }
+
+  if (action === 'create') {
+    return 'Gagal memulai sesi latihan. Periksa koneksi lalu coba lagi.'
+  }
+
+  if (action === 'save_set') {
+    return 'Gagal menyimpan set. Periksa koneksi lalu coba lagi.'
+  }
+
+  return 'Gagal memuat sesi latihan. Periksa koneksi lalu coba lagi.'
+}
+

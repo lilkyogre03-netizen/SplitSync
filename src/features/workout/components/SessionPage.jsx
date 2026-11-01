@@ -1,0 +1,183 @@
+import { Link, useParams } from 'react-router-dom'
+import { AlertCircle, ArrowLeft, Dumbbell, FileX2, RotateCw } from 'lucide-react'
+import { Spinner } from '../../../components/ui/Spinner'
+import { useAuth } from '../../auth'
+import { getWorkoutErrorMessage } from '../api/workoutApi'
+import { useWorkoutSession } from '../hooks/useWorkout'
+import { ExerciseSetCard } from './ExerciseSetCard'
+
+function formatSessionDate(dateString) {
+  if (!dateString) return ''
+  const parsed = new Date(`${dateString}T00:00:00`)
+  if (Number.isNaN(parsed.getTime())) return dateString
+
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(parsed)
+}
+
+export function SessionPage() {
+  const { sessionId } = useParams()
+  const { user } = useAuth()
+
+  const {
+    data: session,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useWorkoutSession(sessionId)
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-16 text-muted">
+        <Spinner size="lg" />
+        <p className="mt-3 text-sm">Memuat sesi latihan...</p>
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
+        <div
+          role="alert"
+          className="rounded-md border border-danger/40 bg-surface-2 p-5 text-center"
+        >
+          <AlertCircle
+            size={28}
+            className="mx-auto mb-2 text-danger"
+            aria-hidden="true"
+          />
+          <h1 className="text-sm font-semibold text-danger">
+            Gagal Memuat Sesi
+          </h1>
+          <p className="mt-1 text-xs text-muted">
+            {getWorkoutErrorMessage(error, 'fetch')}
+          </p>
+          <div className="mt-4 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => refetch()}
+              disabled={isFetching}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95 disabled:opacity-50"
+            >
+              <RotateCw
+                size={15}
+                className={isFetching ? 'animate-spin' : ''}
+                aria-hidden="true"
+              />
+              Coba Lagi
+            </button>
+            <Link
+              to="/workout/start"
+              className="flex h-12 w-full items-center justify-center rounded-sm bg-accent text-xs font-semibold text-on-accent transition active:scale-[0.98]"
+            >
+              Kembali ke Pilih Rutinitas
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!session) {
+    return (
+      <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
+        <div className="rounded-md border border-border bg-surface p-6 text-center">
+          <FileX2
+            size={32}
+            className="mx-auto mb-3 text-muted"
+            aria-hidden="true"
+          />
+          <h1 className="text-base font-bold text-text">
+            Sesi tidak ditemukan
+          </h1>
+          <p className="mt-1 text-xs text-muted">
+            Sesi latihan ini tidak tersedia atau bukan milik akunmu.
+          </p>
+          <Link
+            to="/workout/start"
+            className="mt-6 flex h-[52px] w-full items-center justify-center rounded-sm bg-accent text-sm font-semibold text-on-accent transition active:scale-[0.98]"
+          >
+            Kembali ke Pilih Rutinitas
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const exercises = session.exercises ?? []
+  const allLogs = session.workout_logs ?? []
+
+  return (
+    <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
+      {/* Header */}
+      <header className="mb-6 flex items-center gap-3">
+        <Link
+          to="/workout/start"
+          aria-label="Kembali ke pilih rutinitas"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-muted transition hover:border-accent hover:text-text active:scale-95"
+        >
+          <ArrowLeft size={20} aria-hidden="true" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl font-bold tracking-tight text-text">
+            {session.split_type}
+          </h1>
+          <p className="mt-0.5 truncate text-xs text-muted tabular-nums">
+            {formatSessionDate(session.session_date)} · {allLogs.length} set
+            tercatat
+          </p>
+        </div>
+      </header>
+
+      {/* Exercises List */}
+      {exercises.length === 0 ? (
+        <div className="rounded-md border border-border bg-surface p-6 text-center">
+          <Dumbbell
+            size={32}
+            className="mx-auto mb-3 text-muted"
+            aria-hidden="true"
+          />
+          <h2 className="text-base font-semibold text-text">
+            Belum ada gerakan pada sesi ini
+          </h2>
+          <p className="mt-1 text-xs text-muted">
+            Tambahkan gerakan ke rutinitas terlebih dahulu sebelum mencatat set.
+          </p>
+          <Link
+            to="/routines"
+            className="mt-6 flex h-12 w-full items-center justify-center rounded-sm border border-border bg-surface-2 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
+          >
+            Kelola Rutinitas
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {exercises.map((exercise, index) => {
+            const exerciseLogs = allLogs.filter(
+              (log) => log.exercise_id === exercise.exercise_id
+            )
+
+            return (
+              <ExerciseSetCard
+                key={exercise.id}
+                index={index}
+                sessionId={session.id}
+                userId={user?.id}
+                exercise={exercise}
+                logs={exerciseLogs}
+              />
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
