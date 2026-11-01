@@ -1,5 +1,9 @@
 export { RoutinesPage } from './components/RoutinesPage'
-export { RoutineFormPlaceholderPage } from './components/RoutineFormPlaceholderPage'
-export { useDeleteRoutine, useRoutines } from './hooks/useRoutines'
+export { RoutineFormPage } from './components/RoutineFormPage'
+export {
+  useDeleteRoutine,
+  useRoutine,
+  useRoutines,
+  useSaveRoutine,
+} from './hooks/useRoutines'
 export * from './api/routinesApi'
-
