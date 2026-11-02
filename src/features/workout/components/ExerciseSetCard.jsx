@@ -6,6 +6,7 @@ import { workoutSetSchema } from '../../../schemas/workoutSet'
 import { getMuscleGroupLabel } from '../../exercises'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
 import { useAddWorkoutSet } from '../hooks/useWorkout'
+import { calculateRestSeconds } from '../restTime'
 import { EditSetSheet } from './EditSetSheet'
 
 function formatTarget(targetSets, min, max) {
@@ -14,7 +15,15 @@ function formatTarget(targetSets, min, max) {
   return `${targetSets} x ${min}-${max}`
 }
 
-export function ExerciseSetCard({ index, sessionId, userId, exercise, logs }) {
+export function ExerciseSetCard({
+  index,
+  sessionId,
+  userId,
+  exercise,
+  logs,
+  previousSetSavedAt,
+  onSetSaved,
+}) {
   const addSetMutation = useAddWorkoutSet(sessionId)
   const [saveError, setSaveError] = useState(null)
   const [editingLog, setEditingLog] = useState(null)
@@ -56,6 +65,11 @@ export function ExerciseSetCard({ index, sessionId, userId, exercise, logs }) {
     const submittedWeight = String(values.weight_kg)
     const submittedReps = String(values.reps)
     const setNumberToSave = logs.length + 1
+    const submitTimestampMs = Date.now()
+    const restSeconds = calculateRestSeconds(
+      previousSetSavedAt,
+      submitTimestampMs
+    )
 
     reset({ weight_kg: '', reps: '' })
 
@@ -67,7 +81,9 @@ export function ExerciseSetCard({ index, sessionId, userId, exercise, logs }) {
         setNumber: setNumberToSave,
         weightKg: values.weight_kg,
         reps: values.reps,
+        restSeconds,
       })
+      onSetSaved?.(Date.now())
     } catch (err) {
       setValue('weight_kg', submittedWeight)
       setValue('reps', submittedReps)
@@ -120,10 +136,18 @@ export function ExerciseSetCard({ index, sessionId, userId, exercise, logs }) {
                       log.isOptimistic ? 'opacity-70' : ''
                     }`}
                   >
-                    <span className="text-xs font-semibold uppercase tracking-wider text-muted tabular-nums">
-                      Set {log.set_number}
-                    </span>
-                    <span className="inline-flex items-center gap-2.5 font-bold text-text tabular-nums">
+                    <div className="min-w-0">
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-muted tabular-nums">
+                        Set {log.set_number}
+                      </span>
+                      {log.rest_seconds !== null &&
+                        log.rest_seconds !== undefined && (
+                          <span className="block text-[11px] text-muted tabular-nums">
+                            Istirahat {log.rest_seconds} dtk
+                          </span>
+                        )}
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-2.5 font-bold text-text tabular-nums">
                       <span>
                         {log.weight_kg} kg × {log.reps} reps
                       </span>
@@ -142,7 +166,9 @@ export function ExerciseSetCard({ index, sessionId, userId, exercise, logs }) {
 
         {/* Add Set Form */}
         <form
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={(event) => {
+            void handleSubmit(onSubmit)(event)
+          }}
           className="space-y-3 border-t border-border pt-3"
           noValidate
         >

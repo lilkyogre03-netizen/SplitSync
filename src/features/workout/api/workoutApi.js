@@ -67,6 +67,7 @@ export async function fetchWorkoutSessionDetail(sessionId) {
         set_number,
         weight_kg,
         reps,
+        rest_seconds,
         created_at,
         master_exercises (
           id,
@@ -150,6 +151,7 @@ export async function insertWorkoutSet({
   setNumber,
   weightKg,
   reps,
+  restSeconds = null,
 }) {
   const { data, error } = await supabase
     .from('workout_logs')
@@ -160,9 +162,13 @@ export async function insertWorkoutSet({
       set_number: Number(setNumber),
       weight_kg: Number(weightKg),
       reps: Number(reps),
+      rest_seconds:
+        restSeconds === null || restSeconds === undefined
+          ? null
+          : Number(restSeconds),
     })
     .select(
-      'id, session_id, user_id, exercise_id, set_number, weight_kg, reps, created_at'
+      'id, session_id, user_id, exercise_id, set_number, weight_kg, reps, rest_seconds, created_at'
     )
     .single()
 
@@ -182,7 +188,7 @@ export async function updateWorkoutSet({ logId, weightKg, reps }) {
     })
     .eq('id', logId)
     .select(
-      'id, session_id, user_id, exercise_id, set_number, weight_kg, reps, created_at'
+      'id, session_id, user_id, exercise_id, set_number, weight_kg, reps, rest_seconds, created_at'
     )
     .single()
 

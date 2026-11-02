@@ -8,3 +8,4 @@ export {
   useWorkoutSession,
 } from './hooks/useWorkout'
 export * from './api/workoutApi'
+export * from './restTime'

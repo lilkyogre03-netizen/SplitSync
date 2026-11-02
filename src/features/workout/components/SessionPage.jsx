@@ -1,10 +1,23 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Dumbbell, FileX2, RotateCw } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowLeft,
+  Dumbbell,
+  FileX2,
+  RotateCw,
+} from 'lucide-react'
 import { Spinner } from '../../../components/ui/Spinner'
 import { useAuth } from '../../auth'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
 import { useWorkoutSession } from '../hooks/useWorkout'
+import {
+  DEFAULT_REST_SECONDS,
+  EXTRA_REST_SECONDS,
+  getLatestSavedTimestamp,
+} from '../restTime'
 import { ExerciseSetCard } from './ExerciseSetCard'
+import { RestTimerBar } from './RestTimerBar'
 
 function formatSessionDate(dateString) {
   if (!dateString) return ''
@@ -31,6 +44,37 @@ export function SessionPage() {
     refetch,
     isFetching,
   } = useWorkoutSession(sessionId)
+
+  const [lastSetSavedAt, setLastSetSavedAt] = useState(null)
+  const [restTimer, setRestTimer] = useState(null)
+
+  const handleSetSaved = (savedAtMs) => {
+    const now = savedAtMs ?? Date.now()
+    setLastSetSavedAt(now)
+
+    const durationMs = DEFAULT_REST_SECONDS * 1000
+    setRestTimer({
+      startedAt: now,
+      endAt: now + durationMs,
+      durationMs,
+    })
+  }
+
+  const handleAddRestSeconds = () => {
+    const extraMs = EXTRA_REST_SECONDS * 1000
+    setRestTimer((prev) => {
+      if (!prev) return null
+      return {
+        ...prev,
+        endAt: prev.endAt + extraMs,
+        durationMs: prev.durationMs + extraMs,
+      }
+    })
+  }
+
+  const handleSkipRest = () => {
+    setRestTimer(null)
+  }
 
   if (isLoading) {
     return (
@@ -113,9 +157,14 @@ export function SessionPage() {
 
   const exercises = session.exercises ?? []
   const allLogs = session.workout_logs ?? []
+  const previousSetSavedAt = getLatestSavedTimestamp(allLogs, lastSetSavedAt)
 
   return (
-    <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
+    <div
+      className={`min-h-screen bg-bg px-4 pt-6 text-text ${
+        restTimer ? 'pb-28' : 'pb-8'
+      }`}
+    >
       {/* Header */}
       <header className="mb-6 flex items-center gap-3">
         <Link
@@ -172,12 +221,19 @@ export function SessionPage() {
                 userId={user?.id}
                 exercise={exercise}
                 logs={exerciseLogs}
+                previousSetSavedAt={previousSetSavedAt}
+                onSetSaved={handleSetSaved}
               />
             )
           })}
         </div>
       )}
+
+      <RestTimerBar
+        timer={restTimer}
+        onAddSeconds={handleAddRestSeconds}
+        onSkip={handleSkipRest}
+      />
     </div>
   )
 }
-

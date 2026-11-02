@@ -46,6 +46,10 @@ export function useAddWorkoutSet(sessionId) {
           set_number: Number(newSet.setNumber),
           weight_kg: Number(newSet.weightKg),
           reps: Number(newSet.reps),
+          rest_seconds:
+            newSet.restSeconds === null || newSet.restSeconds === undefined
+              ? null
+              : Number(newSet.restSeconds),
           created_at: new Date().toISOString(),
           isOptimistic: true,
         }
