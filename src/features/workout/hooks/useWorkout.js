@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createWorkoutSession,
+  deleteWorkoutSet,
   fetchWorkoutSessionDetail,
   insertWorkoutSet,
+  updateWorkoutSet,
 } from '../api/workoutApi'
 
 export function useCreateWorkoutSession() {
@@ -50,9 +52,10 @@ export function useAddWorkoutSet(sessionId) {
 
         queryClient.setQueryData(sessionQueryKey, {
           ...previousSession,
-          workout_logs: [...(previousSession.workout_logs ?? []), optimisticLog].sort(
-            (a, b) => a.set_number - b.set_number
-          ),
+          workout_logs: [
+            ...(previousSession.workout_logs ?? []),
+            optimisticLog,
+          ].sort((a, b) => a.set_number - b.set_number),
         })
       }
 
@@ -69,3 +72,96 @@ export function useAddWorkoutSet(sessionId) {
   })
 }
 
+export function useUpdateWorkoutSet(sessionId) {
+  const queryClient = useQueryClient()
+  const sessionQueryKey = ['workout-session', sessionId]
+
+  return useMutation({
+    mutationFn: (payload) => updateWorkoutSet(payload),
+    onMutate: async (updated) => {
+      await queryClient.cancelQueries({ queryKey: sessionQueryKey })
+
+      const previousSession = queryClient.getQueryData(sessionQueryKey)
+
+      if (previousSession) {
+        queryClient.setQueryData(sessionQueryKey, {
+          ...previousSession,
+          workout_logs: (previousSession.workout_logs ?? []).map((log) =>
+            log.id === updated.logId
+              ? {
+                  ...log,
+                  weight_kg: Number(updated.weightKg),
+                  reps: Number(updated.reps),
+                  isOptimistic: true,
+                }
+              : log
+          ),
+        })
+      }
+
+      return { previousSession }
+    },
+    onError: (_err, _updated, context) => {
+      if (context?.previousSession) {
+        queryClient.setQueryData(sessionQueryKey, context.previousSession)
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: sessionQueryKey })
+    },
+  })
+}
+
+export function useDeleteWorkoutSet(sessionId) {
+  const queryClient = useQueryClient()
+  const sessionQueryKey = ['workout-session', sessionId]
+
+  return useMutation({
+    mutationFn: ({ logId }) => deleteWorkoutSet(logId),
+    onMutate: async ({ logId }) => {
+      await queryClient.cancelQueries({ queryKey: sessionQueryKey })
+
+      const previousSession = queryClient.getQueryData(sessionQueryKey)
+
+      if (previousSession) {
+        const logs = previousSession.workout_logs ?? []
+        const deletedLog = logs.find((item) => item.id === logId)
+
+        if (deletedLog) {
+          const remainingOtherLogs = logs.filter(
+            (item) => item.exercise_id !== deletedLog.exercise_id
+          )
+          const renumberedExerciseLogs = logs
+            .filter(
+              (item) =>
+                item.exercise_id === deletedLog.exercise_id &&
+                item.id !== logId
+            )
+            .sort((a, b) => a.set_number - b.set_number)
+            .map((item, idx) => ({
+              ...item,
+              set_number: idx + 1,
+            }))
+
+          queryClient.setQueryData(sessionQueryKey, {
+            ...previousSession,
+            workout_logs: [
+              ...remainingOtherLogs,
+              ...renumberedExerciseLogs,
+            ].sort((a, b) => a.set_number - b.set_number),
+          })
+        }
+      }
+
+      return { previousSession }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousSession) {
+        queryClient.setQueryData(sessionQueryKey, context.previousSession)
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: sessionQueryKey })
+    },
+  })
+}

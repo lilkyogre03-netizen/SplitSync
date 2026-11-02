@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, Pencil } from 'lucide-react'
 import { workoutSetSchema } from '../../../schemas/workoutSet'
 import { getMuscleGroupLabel } from '../../exercises'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
 import { useAddWorkoutSet } from '../hooks/useWorkout'
+import { EditSetSheet } from './EditSetSheet'
 
 function formatTarget(targetSets, min, max) {
   if (!targetSets || !min || !max) return null
@@ -16,6 +17,7 @@ function formatTarget(targetSets, min, max) {
 export function ExerciseSetCard({ index, sessionId, userId, exercise, logs }) {
   const addSetMutation = useAddWorkoutSet(sessionId)
   const [saveError, setSaveError] = useState(null)
+  const [editingLog, setEditingLog] = useState(null)
 
   const {
     register,
@@ -74,154 +76,176 @@ export function ExerciseSetCard({ index, sessionId, userId, exercise, logs }) {
   }
 
   return (
-    <section className="space-y-4 rounded-md border border-border bg-surface p-4">
-      {/* Exercise Header & Target */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-2.5">
-          <span className="mt-0.5 text-sm font-bold text-muted tabular-nums">
-            {index + 1}.
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="break-words text-base font-bold leading-snug text-text">
-              {exercise.exercise_name}
-            </h2>
-            {exercise.muscle_group && (
-              <span className="mt-0.5 inline-block text-xs text-accent-ink">
-                {getMuscleGroupLabel(exercise.muscle_group)}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {targetLabel && (
-          <span className="shrink-0 rounded-sm border border-border bg-surface-2 px-2.5 py-1 text-xs font-semibold text-text tabular-nums">
-            Target: {targetLabel}
-          </span>
-        )}
-      </div>
-
-      {/* Recorded Sets List */}
-      <div className="border-t border-border pt-3">
-        {logs.length === 0 ? (
-          <p className="text-xs text-muted">Belum ada set tercatat</p>
-        ) : (
-          <ol className="divide-y divide-border rounded-sm border border-border bg-surface-2">
-            {logs.map((log) => (
-              <li
-                key={log.id}
-                className={`flex items-center justify-between gap-2 px-3 py-2.5 text-sm ${
-                  log.isOptimistic ? 'opacity-70' : ''
-                }`}
-              >
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted tabular-nums">
-                  Set {log.set_number}
+    <>
+      <section className="space-y-4 rounded-md border border-border bg-surface p-4">
+        {/* Exercise Header & Target */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <span className="mt-0.5 text-sm font-bold text-muted tabular-nums">
+              {index + 1}.
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="break-words text-base font-bold leading-snug text-text">
+                {exercise.exercise_name}
+              </h2>
+              {exercise.muscle_group && (
+                <span className="mt-0.5 inline-block text-xs text-accent-ink">
+                  {getMuscleGroupLabel(exercise.muscle_group)}
                 </span>
-                <span className="font-bold text-text tabular-nums">
-                  {log.weight_kg} kg × {log.reps} reps
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
-
-      {/* Add Set Form */}
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="space-y-3 border-t border-border pt-3"
-        noValidate
-      >
-        {saveError && (
-          <div
-            role="alert"
-            className="flex items-center gap-2 rounded-sm border border-danger/40 bg-surface-2 p-2.5 text-xs text-danger"
-          >
-            <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
-            <span>{saveError}</span>
+              )}
+            </div>
           </div>
-        )}
 
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-muted tabular-nums">
-            Tambah Set {nextSetNumber}
-          </span>
+          {targetLabel && (
+            <span className="shrink-0 rounded-sm border border-border bg-surface-2 px-2.5 py-1 text-xs font-semibold text-text tabular-nums">
+              Target: {targetLabel}
+            </span>
+          )}
         </div>
 
-        {/* Two Large Columns: kg (56px) | reps (56px) */}
-        <div className="grid grid-cols-2 items-start gap-2.5">
-          <div className="space-y-1">
-            <label
-              htmlFor={weightInputId}
-              className="block text-xs font-medium text-muted"
-            >
-              Beban (kg)
-            </label>
-            <input
-              id={weightInputId}
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0"
-              aria-invalid={Boolean(errors.weight_kg)}
-              aria-describedby={errors.weight_kg ? weightErrorId : undefined}
-              {...register('weight_kg')}
-              className={`h-14 w-full rounded-sm border bg-surface-2 px-3 text-center text-lg font-bold text-text placeholder:text-muted tabular-nums focus:outline-none ${
-                errors.weight_kg
-                  ? 'border-danger focus:border-danger'
-                  : 'border-border focus:border-accent'
-              }`}
-            />
-            {errors.weight_kg && (
-              <p
-                id={weightErrorId}
-                className="text-[11px] leading-snug text-danger"
-              >
-                {errors.weight_kg.message}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-1">
-            <label
-              htmlFor={repsInputId}
-              className="block text-xs font-medium text-muted"
-            >
-              Reps
-            </label>
-            <input
-              id={repsInputId}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="0"
-              aria-invalid={Boolean(errors.reps)}
-              aria-describedby={errors.reps ? repsErrorId : undefined}
-              {...register('reps')}
-              className={`h-14 w-full rounded-sm border bg-surface-2 px-3 text-center text-lg font-bold text-text placeholder:text-muted tabular-nums focus:outline-none ${
-                errors.reps
-                  ? 'border-danger focus:border-danger'
-                  : 'border-border focus:border-accent'
-              }`}
-            />
-            {errors.reps && (
-              <p
-                id={repsErrorId}
-                className="text-[11px] leading-snug text-danger"
-              >
-                {errors.reps.message}
-              </p>
-            )}
-          </div>
+        {/* Recorded Sets List (Tap to Edit / Delete) */}
+        <div className="border-t border-border pt-3">
+          {logs.length === 0 ? (
+            <p className="text-xs text-muted">Belum ada set tercatat</p>
+          ) : (
+            <ol className="divide-y divide-border overflow-hidden rounded-sm border border-border bg-surface-2">
+              {logs.map((log) => (
+                <li key={log.id}>
+                  <button
+                    type="button"
+                    disabled={Boolean(log.isOptimistic)}
+                    onClick={() => setEditingLog(log)}
+                    aria-label={`Ubah atau hapus Set ${log.set_number} ${exercise.exercise_name}`}
+                    className={`flex min-h-[48px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm transition hover:bg-surface active:scale-[0.99] disabled:cursor-not-allowed ${
+                      log.isOptimistic ? 'opacity-70' : ''
+                    }`}
+                  >
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted tabular-nums">
+                      Set {log.set_number}
+                    </span>
+                    <span className="inline-flex items-center gap-2.5 font-bold text-text tabular-nums">
+                      <span>
+                        {log.weight_kg} kg × {log.reps} reps
+                      </span>
+                      <Pencil
+                        size={14}
+                        className="shrink-0 text-muted"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
 
-        <button
-          type="submit"
-          disabled={isBusy}
-          className="flex h-[52px] w-full items-center justify-center rounded-sm bg-accent text-sm font-semibold text-on-accent transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+        {/* Add Set Form */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-3 border-t border-border pt-3"
+          noValidate
         >
-          Simpan set
-        </button>
-      </form>
-    </section>
+          {saveError && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 rounded-sm border border-danger/40 bg-surface-2 p-2.5 text-xs text-danger"
+            >
+              <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
+              <span>{saveError}</span>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted tabular-nums">
+              Tambah Set {nextSetNumber}
+            </span>
+          </div>
+
+          {/* Two Large Columns: kg (56px) | reps (56px) */}
+          <div className="grid grid-cols-2 items-start gap-2.5">
+            <div className="space-y-1">
+              <label
+                htmlFor={weightInputId}
+                className="block text-xs font-medium text-muted"
+              >
+                Beban (kg)
+              </label>
+              <input
+                id={weightInputId}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0"
+                aria-invalid={Boolean(errors.weight_kg)}
+                aria-describedby={errors.weight_kg ? weightErrorId : undefined}
+                {...register('weight_kg')}
+                className={`h-14 w-full rounded-sm border bg-surface-2 px-3 text-center text-lg font-bold text-text placeholder:text-muted tabular-nums focus:outline-none ${
+                  errors.weight_kg
+                    ? 'border-danger focus:border-danger'
+                    : 'border-border focus:border-accent'
+                }`}
+              />
+              {errors.weight_kg && (
+                <p
+                  id={weightErrorId}
+                  className="text-[11px] leading-snug text-danger"
+                >
+                  {errors.weight_kg.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor={repsInputId}
+                className="block text-xs font-medium text-muted"
+              >
+                Reps
+              </label>
+              <input
+                id={repsInputId}
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="0"
+                aria-invalid={Boolean(errors.reps)}
+                aria-describedby={errors.reps ? repsErrorId : undefined}
+                {...register('reps')}
+                className={`h-14 w-full rounded-sm border bg-surface-2 px-3 text-center text-lg font-bold text-text placeholder:text-muted tabular-nums focus:outline-none ${
+                  errors.reps
+                    ? 'border-danger focus:border-danger'
+                    : 'border-border focus:border-accent'
+                }`}
+              />
+              {errors.reps && (
+                <p
+                  id={repsErrorId}
+                  className="text-[11px] leading-snug text-danger"
+                >
+                  {errors.reps.message}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isBusy}
+            className="flex h-[52px] w-full items-center justify-center rounded-sm bg-accent text-sm font-semibold text-on-accent transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Simpan set
+          </button>
+        </form>
+      </section>
+
+      <EditSetSheet
+        isOpen={Boolean(editingLog)}
+        onClose={() => setEditingLog(null)}
+        sessionId={sessionId}
+        exerciseName={exercise.exercise_name}
+        log={editingLog}
+      />
+    </>
   )
 }

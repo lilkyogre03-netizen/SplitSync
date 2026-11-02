@@ -173,10 +173,43 @@ export async function insertWorkoutSet({
   return data
 }
 
+export async function updateWorkoutSet({ logId, weightKg, reps }) {
+  const { data, error } = await supabase
+    .from('workout_logs')
+    .update({
+      weight_kg: Number(weightKg),
+      reps: Number(reps),
+    })
+    .eq('id', logId)
+    .select(
+      'id, session_id, user_id, exercise_id, set_number, weight_kg, reps, created_at'
+    )
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+export async function deleteWorkoutSet(logId) {
+  const { error } = await supabase.rpc('delete_workout_set', {
+    p_log_id: logId,
+  })
+
+  if (error) {
+    throw error
+  }
+
+  return true
+}
+
 export function getWorkoutErrorMessage(error, action = 'fetch') {
   if (!error) return ''
 
   const code = error.code || ''
+  const message = (error.message || '').toLowerCase()
 
   if (code === '42501') {
     return 'Kamu tidak memiliki izin untuk mengakses sesi latihan ini.'
@@ -186,8 +219,16 @@ export function getWorkoutErrorMessage(error, action = 'fetch') {
     return 'Nomor set ini sudah tercatat. Muat ulang halaman lalu coba lagi.'
   }
 
+  if (code === 'PGRST116' || message.includes('set not found')) {
+    return 'Set tidak ditemukan atau sudah dihapus.'
+  }
+
+  if (code === '42883' || message.includes('delete_workout_set')) {
+    return 'Fungsi hapus set belum aktif di database. Jalankan migrasi SQL terbaru terlebih dahulu.'
+  }
+
   if (code === '23503') {
-    if (action === 'save_set') {
+    if (action === 'save_set' || action === 'update_set') {
       return 'Sesi atau gerakan tidak ditemukan. Muat ulang halaman lalu coba lagi.'
     }
     return 'Rutinitas ini sudah tidak tersedia. Muat ulang halaman lalu coba lagi.'
@@ -201,6 +242,13 @@ export function getWorkoutErrorMessage(error, action = 'fetch') {
     return 'Gagal menyimpan set. Periksa koneksi lalu coba lagi.'
   }
 
+  if (action === 'update_set') {
+    return 'Gagal menyimpan perubahan set. Periksa koneksi lalu coba lagi.'
+  }
+
+  if (action === 'delete_set') {
+    return 'Gagal menghapus set. Periksa koneksi lalu coba lagi.'
+  }
+
   return 'Gagal memuat sesi latihan. Periksa koneksi lalu coba lagi.'
 }
-
