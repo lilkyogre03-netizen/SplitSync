@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
   ClipboardList,
+  History,
   Play,
   Plus,
   RotateCw,
@@ -127,24 +128,34 @@ export function WorkoutStartPage() {
           </button>
         </div>
       ) : routines.length === 0 ? (
-        <div className="rounded-md border border-border bg-surface p-6 text-center">
-          <ClipboardList
-            size={32}
-            className="mx-auto mb-3 text-muted"
-            aria-hidden="true"
-          />
-          <h2 className="text-base font-semibold text-text">
-            Belum ada rutinitas
-          </h2>
-          <p className="mt-1 text-xs text-muted">
-            Susun rutinitas pertamamu dulu sebelum mulai mencatat latihan.
-          </p>
+        <div className="space-y-3">
+          <div className="rounded-md border border-border bg-surface p-6 text-center">
+            <ClipboardList
+              size={32}
+              className="mx-auto mb-3 text-muted"
+              aria-hidden="true"
+            />
+            <h2 className="text-base font-semibold text-text">
+              Belum ada rutinitas
+            </h2>
+            <p className="mt-1 text-xs text-muted">
+              Susun rutinitas pertamamu dulu sebelum mulai mencatat latihan.
+            </p>
+            <Link
+              to="/routines/new"
+              className="mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-sm bg-accent font-semibold text-on-accent transition active:scale-[0.98]"
+            >
+              <Plus size={18} aria-hidden="true" />
+              Buat rutinitas
+            </Link>
+          </div>
+
           <Link
-            to="/routines/new"
-            className="mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-sm bg-accent font-semibold text-on-accent transition active:scale-[0.98]"
+            to="/history"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-sm border border-border bg-surface-2 px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
           >
-            <Plus size={18} aria-hidden="true" />
-            Buat rutinitas
+            <History size={16} className="text-muted" aria-hidden="true" />
+            Riwayat Latihan
           </Link>
         </div>
       ) : (
@@ -202,17 +213,25 @@ export function WorkoutStartPage() {
             })}
           </ul>
 
-          {/* Secondary Action: Manage Routines */}
-          <Link
-            to="/routines"
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-sm border border-border bg-surface-2 px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
-          >
-            <Settings2 size={16} className="text-muted" aria-hidden="true" />
-            Kelola Rutinitas
-          </Link>
+          {/* Secondary Actions: History & Manage Routines */}
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              to="/history"
+              className="flex h-12 items-center justify-center gap-2 rounded-sm border border-border bg-surface-2 px-3 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
+            >
+              <History size={16} className="text-muted" aria-hidden="true" />
+              <span>Riwayat</span>
+            </Link>
+            <Link
+              to="/routines"
+              className="flex h-12 items-center justify-center gap-2 rounded-sm border border-border bg-surface-2 px-3 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
+            >
+              <Settings2 size={16} className="text-muted" aria-hidden="true" />
+              <span>Rutinitas</span>
+            </Link>
+          </div>
         </div>
       )}
     </div>
   )
 }
-

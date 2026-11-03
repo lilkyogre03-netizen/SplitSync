@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
+  CheckCircle2,
   Dumbbell,
   FileX2,
   RotateCw,
@@ -10,7 +11,10 @@ import {
 import { Spinner } from '../../../components/ui/Spinner'
 import { useAuth } from '../../auth'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
-import { useWorkoutSession } from '../hooks/useWorkout'
+import {
+  useFinishWorkoutSession,
+  useWorkoutSession,
+} from '../hooks/useWorkout'
 import {
   DEFAULT_REST_SECONDS,
   EXTRA_REST_SECONDS,
@@ -34,6 +38,7 @@ function formatSessionDate(dateString) {
 
 export function SessionPage() {
   const { sessionId } = useParams()
+  const navigate = useNavigate()
   const { user } = useAuth()
 
   const {
@@ -45,8 +50,11 @@ export function SessionPage() {
     isFetching,
   } = useWorkoutSession(sessionId)
 
+  const finishMutation = useFinishWorkoutSession()
+
   const [lastSetSavedAt, setLastSetSavedAt] = useState(null)
   const [restTimer, setRestTimer] = useState(null)
+  const [finishError, setFinishError] = useState(null)
 
   const handleSetSaved = (savedAtMs) => {
     const now = savedAtMs ?? Date.now()
@@ -74,6 +82,22 @@ export function SessionPage() {
 
   const handleSkipRest = () => {
     setRestTimer(null)
+  }
+
+  const handleFinishSession = async () => {
+    if (!session?.id || finishMutation.isPending) {
+      return
+    }
+
+    setFinishError(null)
+    setRestTimer(null)
+
+    try {
+      await finishMutation.mutateAsync(session.id)
+      navigate(`/history/${session.id}`)
+    } catch (err) {
+      setFinishError(getWorkoutErrorMessage(err, 'finish'))
+    }
   }
 
   if (isLoading) {
@@ -228,6 +252,33 @@ export function SessionPage() {
           })}
         </div>
       )}
+
+      {/* Finish Session Section */}
+      <div className="mt-6 space-y-3 border-t border-border pt-5">
+        {finishError && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-sm border border-danger/40 bg-surface-2 p-3 text-xs text-danger"
+          >
+            <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+            <span>{finishError}</span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleFinishSession}
+          disabled={finishMutation.isPending}
+          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-sm border border-accent bg-surface px-4 text-sm font-semibold text-accent-ink transition hover:bg-accent hover:text-on-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <CheckCircle2 size={18} aria-hidden="true" />
+          <span>
+            {finishMutation.isPending
+              ? 'Menyelesaikan...'
+              : 'Selesaikan sesi'}
+          </span>
+        </button>
+      </div>
 
       <RestTimerBar
         timer={restTimer}
