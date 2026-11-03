@@ -5,7 +5,11 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage, useAuth } from './features/auth'
 import { ProfilePage } from './features/profile'
-import { AdminExercisesPage, ExercisesPage } from './features/exercises'
+import {
+  AdminExercisesPage,
+  ExerciseDetailPage,
+  ExercisesPage,
+} from './features/exercises'
 import { RoutineFormPage, RoutinesPage } from './features/routines'
 import {
   HistoryDetailPage,
@@ -88,6 +92,7 @@ const router = createBrowserRouter([
           { path: '/history', element: <HistoryPage /> },
           { path: '/history/:sessionId', element: <HistoryDetailPage /> },
           { path: '/exercises', element: <ExercisesPage /> },
+          { path: '/exercises/:id', element: <ExerciseDetailPage /> },
           { path: '/routines', element: <RoutinesPage /> },
           {
             path: '/routines/new',

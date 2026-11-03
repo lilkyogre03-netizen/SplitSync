@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertCircle, Pencil } from 'lucide-react'
+import { AlertCircle, ChevronRight, Pencil } from 'lucide-react'
 import { getProgressionSuggestion } from '../../../lib/progression'
 import { workoutSetSchema } from '../../../schemas/workoutSet'
 import { getMuscleGroupLabel } from '../../exercises'
@@ -164,21 +165,32 @@ export function ExerciseSetCard({
       <section className="space-y-4 rounded-md border border-border bg-surface p-4">
         {/* Exercise Header & Target */}
         <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-start gap-2.5">
-            <span className="mt-0.5 text-sm font-bold text-muted tabular-nums">
+          <Link
+            to={`/exercises/${exercise.exercise_id}`}
+            state={{ from: `/workout/${sessionId}` }}
+            className="-my-1 flex min-h-[48px] min-w-0 flex-1 items-center gap-2.5 rounded-sm py-1 transition hover:text-accent-ink active:opacity-80"
+          >
+            <span className="self-start pt-0.5 text-sm font-bold text-muted tabular-nums">
               {index + 1}.
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="break-words text-base font-bold leading-snug text-text">
-                {exercise.exercise_name}
+              <h2 className="inline-flex max-w-full items-center gap-1 break-words text-base font-bold leading-snug text-text">
+                <span className="min-w-0 break-words">
+                  {exercise.exercise_name}
+                </span>
+                <ChevronRight
+                  size={15}
+                  className="shrink-0 text-muted"
+                  aria-hidden="true"
+                />
               </h2>
               {exercise.muscle_group && (
-                <span className="mt-0.5 inline-block text-xs text-accent-ink">
+                <span className="mt-0.5 block text-xs text-accent-ink">
                   {getMuscleGroupLabel(exercise.muscle_group)}
                 </span>
               )}
             </div>
-          </div>
+          </Link>
 
           {targetLabel && (
             <span className="shrink-0 rounded-sm border border-border bg-surface-2 px-2.5 py-1 text-xs font-semibold text-text tabular-nums">

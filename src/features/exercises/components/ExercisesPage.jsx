@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react'
-import { AlertCircle, Dumbbell, RotateCw, Search, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import {
+  AlertCircle,
+  ChevronRight,
+  Dumbbell,
+  RotateCw,
+  Search,
+  X,
+} from 'lucide-react'
 import { Spinner } from '../../../components/ui/Spinner'
 import { useExercises } from '../hooks/useExercises'
 import { getMuscleGroupLabel, MUSCLE_GROUPS } from '../muscleGroups'
@@ -39,9 +47,11 @@ export function ExercisesPage() {
     <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
       {/* Header */}
       <header className="mb-4">
-        <h1 className="text-xl font-bold tracking-tight text-text">Katalog Gerakan</h1>
+        <h1 className="text-xl font-bold tracking-tight text-text">
+          Katalog Gerakan
+        </h1>
         <p className="mt-0.5 text-xs text-muted">
-          Daftar gerakan latihan gym untuk pencatatan latihan
+          Ketuk gerakan untuk melihat grafik progres beban dan estimasi 1RM
         </p>
       </header>
 
@@ -65,7 +75,7 @@ export function ExercisesPage() {
             type="button"
             onClick={() => setSearchQuery('')}
             aria-label="Hapus pencarian"
-            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-muted hover:text-text"
+            className="absolute right-2 top-1/2 flex h-12 w-10 -translate-y-1/2 items-center justify-center text-muted hover:text-text"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -82,7 +92,7 @@ export function ExercisesPage() {
                 key={group.value}
                 type="button"
                 onClick={() => setSelectedMuscle(group.value)}
-                className={`min-h-[40px] whitespace-nowrap rounded-sm border px-3.5 py-1.5 text-xs font-medium transition-colors active:scale-95 ${
+                className={`min-h-[48px] whitespace-nowrap rounded-sm border px-3.5 py-1.5 text-xs font-medium transition-colors active:scale-95 ${
                   isSelected
                     ? 'border-accent bg-accent font-semibold text-on-accent'
                     : 'border-border bg-surface text-muted hover:border-text/40 hover:text-text'
@@ -111,15 +121,18 @@ export function ExercisesPage() {
             className="mx-auto mb-2 text-danger"
             aria-hidden="true"
           />
-          <h2 className="text-sm font-semibold text-danger">Gagal Memuat Gerakan</h2>
+          <h2 className="text-sm font-semibold text-danger">
+            Gagal Memuat Gerakan
+          </h2>
           <p className="mt-1 text-xs text-muted">
-            {error?.message || 'Terjadi gangguan saat mengambil data gerakan dari database.'}
+            {error?.message ||
+              'Terjadi gangguan saat mengambil data gerakan dari database.'}
           </p>
           <button
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="mt-4 inline-flex h-10 items-center justify-center gap-1.5 rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95"
+            className="mt-4 inline-flex h-12 items-center justify-center gap-1.5 rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95"
           >
             <RotateCw
               size={14}
@@ -136,7 +149,9 @@ export function ExercisesPage() {
             className="mx-auto mb-2 text-muted"
             aria-hidden="true"
           />
-          <h2 className="text-sm font-semibold text-text">Tidak ada gerakan yang cocok</h2>
+          <h2 className="text-sm font-semibold text-text">
+            Tidak ada gerakan yang cocok
+          </h2>
           <p className="mt-1 text-xs text-muted">
             Coba ubah kata kunci pencarian atau ganti filter otot.
           </p>
@@ -144,7 +159,7 @@ export function ExercisesPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="mt-4 inline-flex h-10 items-center justify-center rounded-sm border border-border bg-surface-2 px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95"
+              className="mt-4 inline-flex h-12 items-center justify-center rounded-sm border border-border bg-surface-2 px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95"
             >
               Reset Filter
             </button>
@@ -155,7 +170,11 @@ export function ExercisesPage() {
           {/* Results Counter */}
           <div className="mb-2 flex items-center justify-between text-xs text-muted">
             <span>
-              Menampilkan <span className="font-medium text-text">{filteredExercises.length}</span> gerakan
+              Menampilkan{' '}
+              <span className="font-medium text-text">
+                {filteredExercises.length}
+              </span>{' '}
+              gerakan
             </span>
             {selectedMuscle !== 'all' && (
               <span className="rounded-sm border border-border bg-surface-2 px-2 py-0.5 text-accent-ink">
@@ -167,23 +186,33 @@ export function ExercisesPage() {
           {/* Exercise Cards List */}
           <ul className="space-y-2">
             {filteredExercises.map((exercise) => (
-              <li
-                key={exercise.id}
-                className="rounded-md border border-border bg-surface p-3.5 transition-colors hover:border-text/30"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-sm font-bold leading-snug text-text">
-                    {exercise.name}
-                  </h2>
-                  <span className="shrink-0 rounded-sm border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-accent-ink">
-                    {getMuscleGroupLabel(exercise.muscle_group)}
-                  </span>
-                </div>
-                {exercise.description && (
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                    {exercise.description}
-                  </p>
-                )}
+              <li key={exercise.id}>
+                <Link
+                  to={`/exercises/${exercise.id}`}
+                  className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-md border border-border bg-surface p-3.5 transition-colors hover:border-accent active:scale-[0.99]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="break-words text-sm font-bold leading-snug text-text">
+                        {exercise.name}
+                      </h2>
+                      <span className="shrink-0 rounded-sm border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-accent-ink">
+                        {getMuscleGroupLabel(exercise.muscle_group)}
+                      </span>
+                    </div>
+                    {exercise.description && (
+                      <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                        {exercise.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <ChevronRight
+                    size={18}
+                    className="shrink-0 text-muted"
+                    aria-hidden="true"
+                  />
+                </Link>
               </li>
             ))}
           </ul>
@@ -192,4 +221,3 @@ export function ExercisesPage() {
     </div>
   )
 }
-
