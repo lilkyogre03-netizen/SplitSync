@@ -9,6 +9,14 @@ import {
   updateWorkoutSet,
 } from '../api/workoutApi'
 
+function invalidateOtherSessionsLastPerformance(queryClient, activeSessionId) {
+  queryClient.invalidateQueries({
+    predicate: (query) =>
+      query.queryKey[0] === 'last-performance' &&
+      query.queryKey[2] !== activeSessionId,
+  })
+}
+
 export function useWorkoutHistory(userId) {
   return useQuery({
     queryKey: ['workout-sessions', userId],
@@ -38,6 +46,7 @@ export function useFinishWorkoutSession() {
       queryClient.invalidateQueries({
         queryKey: ['workout-session', sessionId],
       })
+      queryClient.invalidateQueries({ queryKey: ['last-performance'] })
     },
   })
 }
@@ -97,6 +106,7 @@ export function useAddWorkoutSet(sessionId) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: sessionQueryKey })
       queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
+      invalidateOtherSessionsLastPerformance(queryClient, sessionId)
     },
   })
 }
@@ -138,6 +148,7 @@ export function useUpdateWorkoutSet(sessionId) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: sessionQueryKey })
       queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
+      invalidateOtherSessionsLastPerformance(queryClient, sessionId)
     },
   })
 }
@@ -193,6 +204,7 @@ export function useDeleteWorkoutSet(sessionId) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: sessionQueryKey })
       queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
+      invalidateOtherSessionsLastPerformance(queryClient, sessionId)
     },
   })
 }

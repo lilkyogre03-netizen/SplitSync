@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertCircle, Pencil } from 'lucide-react'
 import { workoutSetSchema } from '../../../schemas/workoutSet'
 import { getMuscleGroupLabel } from '../../exercises'
+import { LastPerformance } from '../../progress'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
 import { useAddWorkoutSet } from '../hooks/useWorkout'
 import { calculateRestSeconds } from '../restTime'
@@ -21,6 +22,7 @@ export function ExerciseSetCard({
   userId,
   exercise,
   logs,
+  lastPerformanceQuery,
   previousSetSavedAt,
   onSetSaved,
 }) {
@@ -182,10 +184,15 @@ export function ExerciseSetCard({
             </div>
           )}
 
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted tabular-nums">
+          <div className="space-y-1">
+            <span className="block text-xs font-semibold text-text tabular-nums">
               Tambah Set {nextSetNumber}
             </span>
+            <LastPerformance
+              isLoading={Boolean(lastPerformanceQuery?.isLoading)}
+              isError={Boolean(lastPerformanceQuery?.isError)}
+              rows={lastPerformanceQuery?.data ?? []}
+            />
           </div>
 
           {/* Two Large Columns: kg (56px) | reps (56px) */}
