@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertCircle, Pencil } from 'lucide-react'
+import { getProgressionSuggestion } from '../../../lib/progression'
 import { workoutSetSchema } from '../../../schemas/workoutSet'
 import { getMuscleGroupLabel } from '../../exercises'
-import { LastPerformance } from '../../progress'
+import { formatWeightId, LastPerformance } from '../../progress'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
 import { useAddWorkoutSet } from '../hooks/useWorkout'
 import { calculateRestSeconds } from '../restTime'
@@ -30,19 +31,83 @@ export function ExerciseSetCard({
   const [saveError, setSaveError] = useState(null)
   const [editingLog, setEditingLog] = useState(null)
 
+  const isLastPerfLoading = Boolean(lastPerformanceQuery?.isLoading)
+  const isLastPerfError = Boolean(lastPerformanceQuery?.isError)
+  const lastPerfRows = lastPerformanceQuery?.data
+
+  const suggestion = useMemo(() => {
+    if (isLastPerfLoading || isLastPerfError) {
+      return null
+    }
+
+    return getProgressionSuggestion({
+      lastSets: lastPerfRows ?? [],
+      targetSets: exercise.target_sets ?? 3,
+      repsMin: exercise.target_reps_min ?? 6,
+      repsMax: exercise.target_reps_max ?? 10,
+      muscleGroup: exercise.muscle_group ?? '',
+    })
+  }, [
+    isLastPerfLoading,
+    isLastPerfError,
+    lastPerfRows,
+    exercise.target_sets,
+    exercise.target_reps_min,
+    exercise.target_reps_max,
+    exercise.muscle_group,
+  ])
+
+  const latestLog = logs.length > 0 ? logs[logs.length - 1] : null
+  const latestLogWeight = latestLog ? latestLog.weight_kg : null
+  const suggestedWeight = suggestion?.weightKg ?? null
+
+  const autoFillWeight = useMemo(() => {
+    if (latestLogWeight !== null && latestLogWeight !== undefined) {
+      return formatWeightId(latestLogWeight)
+    }
+
+    if (suggestedWeight !== null && suggestedWeight !== undefined) {
+      return formatWeightId(suggestedWeight)
+    }
+
+    return ''
+  }, [latestLogWeight, suggestedWeight])
+
   const {
     register,
     handleSubmit,
     reset,
     setValue,
-    formState: { errors, isSubmitting },
+    getValues,
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({
     resolver: zodResolver(workoutSetSchema),
     defaultValues: {
-      weight_kg: '',
+      weight_kg: autoFillWeight,
       reps: '',
     },
   })
+
+  const lastAppliedAutoFillRef = useRef(autoFillWeight)
+  const isWeightDirty = Boolean(dirtyFields.weight_kg)
+
+  useEffect(() => {
+    if (lastAppliedAutoFillRef.current === autoFillWeight) {
+      return
+    }
+
+    lastAppliedAutoFillRef.current = autoFillWeight
+
+    if (!isWeightDirty) {
+      reset(
+        {
+          weight_kg: autoFillWeight,
+          reps: getValues('reps'),
+        },
+        { keepErrors: true }
+      )
+    }
+  }, [autoFillWeight, isWeightDirty, reset, getValues])
 
   const targetLabel = formatTarget(
     exercise.target_sets,
@@ -64,7 +129,7 @@ export function ExerciseSetCard({
 
     setSaveError(null)
 
-    const submittedWeight = String(values.weight_kg)
+    const nextWeightDefault = formatWeightId(values.weight_kg)
     const submittedReps = String(values.reps)
     const setNumberToSave = logs.length + 1
     const submitTimestampMs = Date.now()
@@ -73,7 +138,8 @@ export function ExerciseSetCard({
       submitTimestampMs
     )
 
-    reset({ weight_kg: '', reps: '' })
+    lastAppliedAutoFillRef.current = nextWeightDefault
+    reset({ weight_kg: nextWeightDefault, reps: '' })
 
     try {
       await addSetMutation.mutateAsync({
@@ -87,8 +153,8 @@ export function ExerciseSetCard({
       })
       onSetSaved?.(Date.now())
     } catch (err) {
-      setValue('weight_kg', submittedWeight)
-      setValue('reps', submittedReps)
+      setValue('weight_kg', nextWeightDefault, { shouldDirty: true })
+      setValue('reps', submittedReps, { shouldDirty: true })
       setSaveError(getWorkoutErrorMessage(err, 'save_set'))
     }
   }
@@ -189,10 +255,23 @@ export function ExerciseSetCard({
               Tambah Set {nextSetNumber}
             </span>
             <LastPerformance
-              isLoading={Boolean(lastPerformanceQuery?.isLoading)}
-              isError={Boolean(lastPerformanceQuery?.isError)}
-              rows={lastPerformanceQuery?.data ?? []}
+              isLoading={isLastPerfLoading}
+              isError={isLastPerfError}
+              rows={lastPerfRows ?? []}
             />
+            {suggestion && (
+              <div className="space-y-0.5 pt-0.5">
+                {suggestion.weightKg !== null && (
+                  <p className="text-xs font-semibold text-accent-ink tabular-nums">
+                    Target hari ini: {formatWeightId(suggestion.weightKg)} kg ×{' '}
+                    {suggestion.repsTarget}
+                  </p>
+                )}
+                <p className="text-[11px] leading-snug text-muted">
+                  {suggestion.message}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Two Large Columns: kg (56px) | reps (56px) */}
