@@ -1,5 +1,6 @@
 export { ExercisesPage } from './components/ExercisesPage'
+export { ExerciseDetailPage } from './components/ExerciseDetailPage'
 export { AdminExercisesPage } from './components/AdminExercisesPage'
-export { useExercises } from './hooks/useExercises'
+export { useExercise, useExercises } from './hooks/useExercises'
 export * from './muscleGroups'
 export * from './api/exercisesApi'

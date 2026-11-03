@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchMasterExercises } from '../api/exercisesApi'
+import {
+  fetchMasterExerciseById,
+  fetchMasterExercises,
+} from '../api/exercisesApi'
 
 export function useExercises() {
   return useQuery({
@@ -8,3 +11,10 @@ export function useExercises() {
   })
 }
 
+export function useExercise(id) {
+  return useQuery({
+    queryKey: ['master_exercise', id],
+    queryFn: () => fetchMasterExerciseById(id),
+    enabled: Boolean(id),
+  })
+}

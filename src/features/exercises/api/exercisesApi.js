@@ -13,6 +13,27 @@ export async function fetchMasterExercises() {
   return data ?? []
 }
 
+export async function fetchMasterExerciseById(id) {
+  if (!id) {
+    return null
+  }
+
+  const { data, error } = await supabase
+    .from('master_exercises')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error) {
+    if (error.code === '22P02' || error.code === 'PGRST116') {
+      return null
+    }
+    throw error
+  }
+
+  return data ?? null
+}
+
 export async function createMasterExercise({ name, muscle_group, description }) {
   const payload = {
     name: name.trim(),
@@ -94,6 +115,9 @@ export function getExerciseErrorMessage(error, action = 'save') {
 
   if (action === 'delete') {
     return 'Gagal menghapus gerakan. Silakan coba beberapa saat lagi.'
+  }
+  if (action === 'fetch') {
+    return 'Gagal memuat detail atau progres gerakan. Periksa koneksi lalu coba lagi.'
   }
   return 'Gagal menyimpan gerakan. Silakan coba beberapa saat lagi.'
 }
