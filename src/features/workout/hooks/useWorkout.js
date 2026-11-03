@@ -2,10 +2,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createWorkoutSession,
   deleteWorkoutSet,
+  fetchWorkoutHistory,
   fetchWorkoutSessionDetail,
+  finishWorkoutSession,
   insertWorkoutSet,
   updateWorkoutSet,
 } from '../api/workoutApi'
+
+export function useWorkoutHistory(userId) {
+  return useQuery({
+    queryKey: ['workout-sessions', userId],
+    queryFn: fetchWorkoutHistory,
+    enabled: Boolean(userId),
+  })
+}
 
 export function useCreateWorkoutSession() {
   const queryClient = useQueryClient()
@@ -14,6 +24,20 @@ export function useCreateWorkoutSession() {
     mutationFn: (payload) => createWorkoutSession(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
+    },
+  })
+}
+
+export function useFinishWorkoutSession() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (sessionId) => finishWorkoutSession(sessionId),
+    onSuccess: (_data, sessionId) => {
+      queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
+      queryClient.invalidateQueries({
+        queryKey: ['workout-session', sessionId],
+      })
     },
   })
 }
@@ -72,6 +96,7 @@ export function useAddWorkoutSet(sessionId) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: sessionQueryKey })
+      queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
     },
   })
 }
@@ -112,6 +137,7 @@ export function useUpdateWorkoutSet(sessionId) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: sessionQueryKey })
+      queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
     },
   })
 }
@@ -166,6 +192,7 @@ export function useDeleteWorkoutSet(sessionId) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: sessionQueryKey })
+      queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
     },
   })
 }

@@ -1,7 +1,6 @@
 export function getAuthErrorMessage(error) {
   if (!error) return ''
 
-  // 1. Cek error.code terlebih dahulu
   const code = error.code || ''
   switch (code) {
     case 'invalid_credentials':
@@ -18,7 +17,6 @@ export function getAuthErrorMessage(error) {
       break
   }
 
-  // 2. Cek error.message sebagai cadangan
   const message = (error.message || '').toLowerCase()
   if (message.includes('invalid login credentials')) {
     return 'Email atau password salah.'

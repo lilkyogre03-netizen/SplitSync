@@ -17,7 +17,9 @@ export async function createWorkoutSession({ userId, routineId, splitType }) {
       routine_id: routineId ?? null,
       split_type: trimmedSplit,
     })
-    .select('id, user_id, routine_id, split_type, session_date, started_at')
+    .select(
+      'id, user_id, routine_id, split_type, session_date, started_at, finished_at'
+    )
     .single()
 
   if (error) {
@@ -25,6 +27,56 @@ export async function createWorkoutSession({ userId, routineId, splitType }) {
   }
 
   return data
+}
+
+export async function finishWorkoutSession(sessionId) {
+  if (!sessionId) {
+    throw new Error('ID sesi tidak valid')
+  }
+
+  const { data, error } = await supabase
+    .from('workout_sessions')
+    .update({
+      finished_at: new Date().toISOString(),
+    })
+    .eq('id', sessionId)
+    .select('id, finished_at')
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+
+export async function fetchWorkoutHistory() {
+  const { data, error } = await supabase
+    .from('workout_sessions')
+    .select(
+      `
+      id,
+      user_id,
+      routine_id,
+      split_type,
+      session_date,
+      started_at,
+      finished_at,
+      workout_logs (
+        id,
+        weight_kg,
+        reps
+      )
+    `
+    )
+    .order('session_date', { ascending: false })
+    .order('started_at', { ascending: false })
+
+  if (error) {
+    throw error
+  }
+
+  return data ?? []
 }
 
 export async function fetchWorkoutSessionDetail(sessionId) {
@@ -42,6 +94,7 @@ export async function fetchWorkoutSessionDetail(sessionId) {
       split_type,
       session_date,
       started_at,
+      finished_at,
       routines (
         id,
         name,
@@ -139,6 +192,7 @@ export async function fetchWorkoutSessionDetail(sessionId) {
     split_type: data.split_type,
     session_date: data.session_date,
     started_at: data.started_at,
+    finished_at: data.finished_at,
     exercises,
     workout_logs: sortedLogs,
   }
@@ -226,7 +280,7 @@ export function getWorkoutErrorMessage(error, action = 'fetch') {
   }
 
   if (code === 'PGRST116' || message.includes('set not found')) {
-    return 'Set tidak ditemukan atau sudah dihapus.'
+    return 'Data sesi atau set tidak ditemukan.'
   }
 
   if (code === '42883' || message.includes('delete_workout_set')) {
@@ -244,6 +298,10 @@ export function getWorkoutErrorMessage(error, action = 'fetch') {
     return 'Gagal memulai sesi latihan. Periksa koneksi lalu coba lagi.'
   }
 
+  if (action === 'finish') {
+    return 'Gagal menyelesaikan sesi latihan. Periksa koneksi lalu coba lagi.'
+  }
+
   if (action === 'save_set') {
     return 'Gagal menyimpan set. Periksa koneksi lalu coba lagi.'
   }
@@ -256,5 +314,5 @@ export function getWorkoutErrorMessage(error, action = 'fetch') {
     return 'Gagal menghapus set. Periksa koneksi lalu coba lagi.'
   }
 
-  return 'Gagal memuat sesi latihan. Periksa koneksi lalu coba lagi.'
+  return 'Gagal memuat riwayat sesi latihan. Periksa koneksi lalu coba lagi.'
 }
