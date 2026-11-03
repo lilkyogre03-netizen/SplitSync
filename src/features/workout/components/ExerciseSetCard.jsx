@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertCircle, ChevronRight, Pencil } from 'lucide-react'
+import { AlertCircle, Check, ChevronRight, Pencil, Trophy } from 'lucide-react'
+import { getPreviousBestE1rm, isPersonalRecord } from '../../../lib/pr'
 import { getProgressionSuggestion } from '../../../lib/progression'
 import { workoutSetSchema } from '../../../schemas/workoutSet'
 import { getMuscleGroupLabel } from '../../exercises'
@@ -11,6 +12,8 @@ import { getWorkoutErrorMessage } from '../api/workoutApi'
 import { useAddWorkoutSet } from '../hooks/useWorkout'
 import { calculateRestSeconds } from '../restTime'
 import { EditSetSheet } from './EditSetSheet'
+
+const FEEDBACK_DURATION_MS = 2800
 
 function formatTarget(targetSets, min, max) {
   if (!targetSets || !min || !max) return null
@@ -25,16 +28,33 @@ export function ExerciseSetCard({
   exercise,
   logs,
   lastPerformanceQuery,
+  exerciseProgressQuery,
   previousSetSavedAt,
   onSetSaved,
 }) {
   const addSetMutation = useAddWorkoutSet(sessionId)
   const [saveError, setSaveError] = useState(null)
   const [editingLog, setEditingLog] = useState(null)
+  const [savedFeedback, setSavedFeedback] = useState(null)
+  const feedbackTimeoutRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimeoutRef.current) {
+        clearTimeout(feedbackTimeoutRef.current)
+      }
+    }
+  }, [])
 
   const isLastPerfLoading = Boolean(lastPerformanceQuery?.isLoading)
   const isLastPerfError = Boolean(lastPerformanceQuery?.isError)
   const lastPerfRows = lastPerformanceQuery?.data
+  const progressRows = exerciseProgressQuery?.data
+
+  const previousBestE1rm = useMemo(
+    () => getPreviousBestE1rm(progressRows ?? [], sessionId),
+    [progressRows, sessionId]
+  )
 
   const suggestion = useMemo(() => {
     if (isLastPerfLoading || isLastPerfError) {
@@ -123,6 +143,22 @@ export function ExerciseSetCard({
   const weightErrorId = `${weightInputId}-error`
   const repsErrorId = `${repsInputId}-error`
 
+  const showSaveFeedback = (isPrSet, setNumber) => {
+    if (feedbackTimeoutRef.current) {
+      clearTimeout(feedbackTimeoutRef.current)
+    }
+
+    setSavedFeedback({
+      isPr: isPrSet,
+      setNumber,
+    })
+
+    feedbackTimeoutRef.current = setTimeout(() => {
+      setSavedFeedback(null)
+      feedbackTimeoutRef.current = null
+    }, FEEDBACK_DURATION_MS)
+  }
+
   const onSubmit = async (values) => {
     if (!userId || addSetMutation.isPending) {
       return
@@ -138,6 +174,11 @@ export function ExerciseSetCard({
       previousSetSavedAt,
       submitTimestampMs
     )
+    const isPrSet = isPersonalRecord({
+      weightKg: values.weight_kg,
+      reps: values.reps,
+      previousBestE1rm,
+    })
 
     lastAppliedAutoFillRef.current = nextWeightDefault
     reset({ weight_kg: nextWeightDefault, reps: '' })
@@ -152,6 +193,7 @@ export function ExerciseSetCard({
         reps: values.reps,
         restSeconds,
       })
+      showSaveFeedback(isPrSet, setNumberToSave)
       onSetSaved?.(Date.now())
     } catch (err) {
       setValue('weight_kg', nextWeightDefault, { shouldDirty: true })
@@ -205,41 +247,56 @@ export function ExerciseSetCard({
             <p className="text-xs text-muted">Belum ada set tercatat</p>
           ) : (
             <ol className="divide-y divide-border overflow-hidden rounded-sm border border-border bg-surface-2">
-              {logs.map((log) => (
-                <li key={log.id}>
-                  <button
-                    type="button"
-                    disabled={Boolean(log.isOptimistic)}
-                    onClick={() => setEditingLog(log)}
-                    aria-label={`Ubah atau hapus Set ${log.set_number} ${exercise.exercise_name}`}
-                    className={`flex min-h-[48px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm transition hover:bg-surface active:scale-[0.99] disabled:cursor-not-allowed ${
-                      log.isOptimistic ? 'opacity-70' : ''
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <span className="block text-xs font-semibold uppercase tracking-wider text-muted tabular-nums">
-                        Set {log.set_number}
-                      </span>
-                      {log.rest_seconds !== null &&
-                        log.rest_seconds !== undefined && (
-                          <span className="block text-[11px] text-muted tabular-nums">
-                            Istirahat {log.rest_seconds} dtk
+              {logs.map((log) => {
+                const isPr = isPersonalRecord({
+                  weightKg: log.weight_kg,
+                  reps: log.reps,
+                  previousBestE1rm,
+                })
+
+                return (
+                  <li key={log.id}>
+                    <button
+                      type="button"
+                      disabled={Boolean(log.isOptimistic)}
+                      onClick={() => setEditingLog(log)}
+                      aria-label={`Ubah atau hapus Set ${log.set_number} ${exercise.exercise_name}`}
+                      className={`flex min-h-[48px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm transition hover:bg-surface active:scale-[0.99] disabled:cursor-not-allowed ${
+                        log.isOptimistic ? 'opacity-70' : ''
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-muted tabular-nums">
+                            Set {log.set_number}
                           </span>
-                        )}
-                    </div>
-                    <span className="inline-flex shrink-0 items-center gap-2.5 font-bold text-text tabular-nums">
-                      <span>
-                        {log.weight_kg} kg × {log.reps} reps
+                          {isPr && (
+                            <span className="rounded-sm bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-on-accent">
+                              PR
+                            </span>
+                          )}
+                        </div>
+                        {log.rest_seconds !== null &&
+                          log.rest_seconds !== undefined && (
+                            <span className="block text-[11px] text-muted tabular-nums">
+                              Istirahat {log.rest_seconds} dtk
+                            </span>
+                          )}
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-2.5 font-bold text-text tabular-nums">
+                        <span>
+                          {log.weight_kg} kg × {log.reps} reps
+                        </span>
+                        <Pencil
+                          size={14}
+                          className="shrink-0 text-muted"
+                          aria-hidden="true"
+                        />
                       </span>
-                      <Pencil
-                        size={14}
-                        className="shrink-0 text-muted"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </button>
-                </li>
-              ))}
+                    </button>
+                  </li>
+                )
+              })}
             </ol>
           )}
         </div>
@@ -259,6 +316,34 @@ export function ExerciseSetCard({
             >
               <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
               <span>{saveError}</span>
+            </div>
+          )}
+
+          {savedFeedback && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`flex items-center gap-2 rounded-sm px-3 py-2 text-xs font-semibold ${
+                savedFeedback.isPr
+                  ? 'bg-accent text-on-accent'
+                  : 'border border-border bg-surface-2 text-text'
+              }`}
+            >
+              {savedFeedback.isPr ? (
+                <>
+                  <Trophy size={14} className="shrink-0" aria-hidden="true" />
+                  <span>Set {savedFeedback.setNumber} tersimpan — Rekor baru (PR)!</span>
+                </>
+              ) : (
+                <>
+                  <Check
+                    size={14}
+                    className="shrink-0 text-success"
+                    aria-hidden="true"
+                  />
+                  <span>Set {savedFeedback.setNumber} tersimpan</span>
+                </>
+              )}
             </div>
           )}
 

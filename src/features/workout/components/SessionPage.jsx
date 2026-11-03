@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { Spinner } from '../../../components/ui/Spinner'
 import { useAuth } from '../../auth'
-import { useLastPerformances } from '../../progress'
+import { useExercisesProgress, useLastPerformances } from '../../progress'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
 import {
   useFinishWorkoutSession,
@@ -55,6 +55,8 @@ export function SessionPage() {
     session?.exercises ?? [],
     session?.id
   )
+
+  const exercisesProgress = useExercisesProgress(session?.exercises ?? [])
 
   const finishMutation = useFinishWorkoutSession()
 
@@ -252,6 +254,7 @@ export function SessionPage() {
                 exercise={exercise}
                 logs={exerciseLogs}
                 lastPerformanceQuery={lastPerformances[exercise.exercise_id]}
+                exerciseProgressQuery={exercisesProgress[exercise.exercise_id]}
                 previousSetSavedAt={previousSetSavedAt}
                 onSetSaved={handleSetSaved}
               />
