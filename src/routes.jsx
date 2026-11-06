@@ -11,6 +11,7 @@ import {
   ExercisesPage,
 } from './features/exercises'
 import { RoutineFormPage, RoutinesPage } from './features/routines'
+import { WeightPage } from './features/weight'
 import {
   HistoryDetailPage,
   HistoryPage,
@@ -57,15 +58,6 @@ function NutritionPage() {
     <div className="p-4">
       <h1 className="text-xl font-bold text-text">Makanan</h1>
       <p className="mt-1 text-sm text-muted">Ringkasan kalori & protein (segera hadir)</p>
-    </div>
-  )
-}
-
-function WeightPage() {
-  return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold text-text">Berat Badan</h1>
-      <p className="mt-1 text-sm text-muted">Grafik tren berat (segera hadir)</p>
     </div>
   )
 }
