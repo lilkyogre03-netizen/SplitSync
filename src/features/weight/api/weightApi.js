@@ -2,6 +2,19 @@ import { supabase } from '../../../lib/supabase'
 
 const DEFAULT_RECENT_LIMIT = 14
 
+export async function fetchWeightLogs() {
+  const { data, error } = await supabase
+    .from('weight_logs')
+    .select('id, user_id, weight_kg, logged_on, created_at')
+    .order('logged_on', { ascending: false })
+
+  if (error) {
+    throw error
+  }
+
+  return data ?? []
+}
+
 export async function fetchRecentWeightLogs(limit = DEFAULT_RECENT_LIMIT) {
   const { data, error } = await supabase
     .from('weight_logs')
