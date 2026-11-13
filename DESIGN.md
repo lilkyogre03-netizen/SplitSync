@@ -38,6 +38,7 @@ Aturan: aksen dipakai hemat. Kalau semua elemen berwarna, tidak ada yang menonjo
 ## Spacing, bentuk
 - Spacing kelipatan 4: 4, 8, 12, 16, 24, 32
 - Radius hanya dua: `6px` (input, tombol) dan `12px` (card, bottom sheet)
+- Tombol bulat (FAB) adalah satu-satunya pengecualian radius penuh.
 - Pemisah pakai border 1px, bukan shadow. Shadow hanya untuk bottom sheet/modal.
 
 ## Komponen inti
