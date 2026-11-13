@@ -9,6 +9,7 @@ import {
   RotateCw,
   Settings2,
 } from 'lucide-react'
+import { Fab } from '../../../components/ui/Fab'
 import { Spinner } from '../../../components/ui/Spinner'
 import { useAuth } from '../../auth'
 import { getRoutineErrorMessage, useRoutines } from '../../routines'
@@ -71,7 +72,7 @@ export function WorkoutStartPage() {
   const isCreating = createSessionMutation.isPending
 
   return (
-    <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
+    <div className="min-h-screen bg-bg px-4 pb-28 pt-6 text-text">
       {/* Header */}
       <header className="mb-6">
         <h1 className="text-xl font-bold tracking-tight text-text">
@@ -232,6 +233,8 @@ export function WorkoutStartPage() {
           </div>
         </div>
       )}
+
+      <Fab to="/routines/new" ariaLabel="Buat rutinitas" />
     </div>
   )
 }

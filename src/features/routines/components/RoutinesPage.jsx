@@ -4,7 +4,6 @@ import {
   AlertCircle,
   ClipboardList,
   Pencil,
-  Plus,
   RotateCw,
   Trash2,
 } from 'lucide-react'
@@ -108,21 +107,22 @@ export function RoutinesPage() {
             className="mx-auto mb-3 text-muted"
             aria-hidden="true"
           />
-          <h2 className="text-base font-semibold text-text">Belum ada rutinitas</h2>
+          <h2 className="text-base font-semibold text-text">
+            Belum ada rutinitas
+          </h2>
           <p className="mt-1 text-xs text-muted">
-            Buat template split latihan pertamamu untuk mulai mencatat sesi.
+            Buat lewat tombol + di{' '}
+            <Link
+              to="/workout/start"
+              className="inline-flex min-h-[48px] items-center font-semibold text-accent-ink underline underline-offset-4 transition hover:opacity-80"
+            >
+              halaman Latihan
+            </Link>
+            .
           </p>
-          <Link
-            to="/routines/new"
-            className="mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-sm bg-accent font-semibold text-on-accent transition active:scale-[0.98]"
-          >
-            <Plus size={18} aria-hidden="true" />
-            Buat rutinitas
-          </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          <ul className="space-y-3">
+        <ul className="space-y-3">
             {routines.map((routine) => {
               const items = routine.routine_exercises ?? []
 
@@ -209,17 +209,7 @@ export function RoutinesPage() {
                 </li>
               )
             })}
-          </ul>
-
-          {/* Primary CTA in thumb zone */}
-          <Link
-            to="/routines/new"
-            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-sm bg-accent font-semibold text-on-accent transition active:scale-[0.98]"
-          >
-            <Plus size={18} aria-hidden="true" />
-            Buat rutinitas
-          </Link>
-        </div>
+        </ul>
       )}
 
       {/* Delete Confirmation Modal */}
