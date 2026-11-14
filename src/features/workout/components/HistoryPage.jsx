@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
@@ -9,10 +10,16 @@ import {
   Plus,
   RotateCw,
 } from 'lucide-react'
+import { Pagination } from '../../../components/ui/Pagination'
 import { Spinner } from '../../../components/ui/Spinner'
+import {
+  DEFAULT_PAGE_SIZE,
+  getPaginationMeta,
+  parsePositivePage,
+} from '../../../lib/pagination'
 import { useAuth } from '../../auth'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
-import { useWorkoutHistory } from '../hooks/useWorkout'
+import { useWorkoutHistoryPage } from '../hooks/useWorkout'
 import {
   calculateSessionDurationSeconds,
   calculateTotalVolume,
@@ -34,14 +41,69 @@ function formatSessionDate(dateString) {
 
 export function HistoryPage() {
   const { user } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedPage = parsePositivePage(searchParams.get('page'), 1)
+
   const {
-    data: sessions = [],
+    data,
     isLoading,
     isError,
     error,
     refetch,
     isFetching,
-  } = useWorkoutHistory(user?.id)
+    isPlaceholderData,
+  } = useWorkoutHistoryPage(user?.id, requestedPage, DEFAULT_PAGE_SIZE)
+
+  const sessions = data?.items ?? []
+  const totalCount = data?.totalCount ?? 0
+
+  const paginationMeta = getPaginationMeta({
+    page: requestedPage,
+    pageSize: DEFAULT_PAGE_SIZE,
+    totalItems: totalCount,
+  })
+
+  useEffect(() => {
+    if (
+      !isLoading &&
+      !isError &&
+      data &&
+      requestedPage > paginationMeta.totalPages
+    ) {
+      const nextParams = new URLSearchParams(searchParams)
+      if (paginationMeta.totalPages <= 1) {
+        nextParams.delete('page')
+      } else {
+        nextParams.set('page', String(paginationMeta.totalPages))
+      }
+      setSearchParams(nextParams, { replace: true })
+    }
+  }, [
+    isLoading,
+    isError,
+    data,
+    requestedPage,
+    paginationMeta.totalPages,
+    searchParams,
+    setSearchParams,
+  ])
+
+  const handlePageChange = (nextPage) => {
+    const clampedPage = Math.max(
+      1,
+      Math.min(nextPage, paginationMeta.totalPages)
+    )
+    const nextParams = new URLSearchParams(searchParams)
+    if (clampedPage <= 1) {
+      nextParams.delete('page')
+    } else {
+      nextParams.set('page', String(clampedPage))
+    }
+    setSearchParams(nextParams)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const isPaging = isPlaceholderData && isFetching
 
   return (
     <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
@@ -99,7 +161,7 @@ export function HistoryPage() {
             Coba Lagi
           </button>
         </div>
-      ) : sessions.length === 0 ? (
+      ) : totalCount === 0 ? (
         <div className="rounded-md border border-border bg-surface p-6 text-center">
           <History
             size={32}
@@ -121,7 +183,12 @@ export function HistoryPage() {
           </Link>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <div>
+          <ul
+            className={`space-y-3 transition-opacity ${
+              isPaging ? 'opacity-60' : 'opacity-100'
+            }`}
+          >
           {sessions.map((item) => {
             const logs = item.workout_logs ?? []
             const setCount = logs.length
@@ -204,7 +271,19 @@ export function HistoryPage() {
               </li>
             )
           })}
-        </ul>
+          </ul>
+
+          <Pagination
+            currentPage={paginationMeta.currentPage}
+            totalPages={paginationMeta.totalPages}
+            totalItems={paginationMeta.totalItems}
+            startItem={paginationMeta.startItem}
+            endItem={paginationMeta.endItem}
+            onPageChange={handlePageChange}
+            isPending={isPaging}
+            ariaLabel="Navigasi halaman riwayat latihan"
+          />
+        </div>
       )}
     </div>
   )

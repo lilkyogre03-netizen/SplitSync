@@ -135,6 +135,8 @@ export function ExerciseSetCard({
     exercise.target_reps_min,
     exercise.target_reps_max
   )
+  const hasTodayTarget =
+    suggestion?.weightKg !== null && suggestion?.weightKg !== undefined
 
   const isBusy = isSubmitting || addSetMutation.isPending
   const nextSetNumber = logs.length + 1
@@ -234,11 +236,21 @@ export function ExerciseSetCard({
             </div>
           </Link>
 
-          {targetLabel && (
+          {hasTodayTarget ? (
+            <div className="shrink-0 rounded-sm border border-border bg-surface-2 px-2.5 py-1 text-right">
+              <span className="block text-[10px] font-medium leading-tight text-muted">
+                Target hari ini
+              </span>
+              <span className="block text-xs font-bold leading-tight text-accent-ink tabular-nums">
+                {formatWeightId(suggestion.weightKg)} kg ×{' '}
+                {suggestion.repsTarget}
+              </span>
+            </div>
+          ) : targetLabel ? (
             <span className="shrink-0 rounded-sm border border-border bg-surface-2 px-2.5 py-1 text-xs font-semibold text-text tabular-nums">
               Target: {targetLabel}
             </span>
-          )}
+          ) : null}
         </div>
 
         {/* Recorded Sets List (Tap to Edit / Delete) */}
@@ -357,17 +369,9 @@ export function ExerciseSetCard({
               rows={lastPerfRows ?? []}
             />
             {suggestion && (
-              <div className="space-y-0.5 pt-0.5">
-                {suggestion.weightKg !== null && (
-                  <p className="text-xs font-semibold text-accent-ink tabular-nums">
-                    Target hari ini: {formatWeightId(suggestion.weightKg)} kg ×{' '}
-                    {suggestion.repsTarget}
-                  </p>
-                )}
-                <p className="text-[11px] leading-snug text-muted">
-                  {suggestion.message}
-                </p>
-              </div>
+              <p className="pt-0.5 text-[11px] leading-snug text-muted">
+                {suggestion.message}
+              </p>
             )}
           </div>
 

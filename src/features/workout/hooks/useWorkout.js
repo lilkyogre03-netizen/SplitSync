@@ -1,8 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { DEFAULT_PAGE_SIZE, parsePositivePage } from '../../../lib/pagination'
 import {
   createWorkoutSession,
   deleteWorkoutSet,
   fetchWorkoutHistory,
+  fetchWorkoutHistoryPage,
   fetchWorkoutSessionDetail,
   finishWorkoutSession,
   insertWorkoutSet,
@@ -22,6 +29,21 @@ export function useWorkoutHistory(userId) {
     queryKey: ['workout-sessions', userId],
     queryFn: fetchWorkoutHistory,
     enabled: Boolean(userId),
+  })
+}
+
+export function useWorkoutHistoryPage(
+  userId,
+  page = 1,
+  pageSize = DEFAULT_PAGE_SIZE
+) {
+  const safePage = parsePositivePage(page, 1)
+
+  return useQuery({
+    queryKey: ['workout-sessions', userId, 'page', safePage, pageSize],
+    queryFn: () => fetchWorkoutHistoryPage({ page: safePage, pageSize }),
+    enabled: Boolean(userId),
+    placeholderData: keepPreviousData,
   })
 }
 
