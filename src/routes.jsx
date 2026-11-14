@@ -1,57 +1,24 @@
-import { createBrowserRouter, Link, Navigate, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { AdminRoute } from './components/layout/AdminRoute'
 import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { PublicRoute } from './components/layout/PublicRoute'
-import { LoginPage, RegisterPage, useAuth } from './features/auth'
+import { LoginPage, RegisterPage } from './features/auth'
+import { HomePage } from './features/home'
 import { ProfilePage } from './features/profile'
 import {
   AdminExercisesPage,
   ExerciseDetailPage,
-  ExercisesPage,
 } from './features/exercises'
 import { RoutineFormPage, RoutinesPage } from './features/routines'
 import { WeightPage } from './features/weight'
 import {
   HistoryDetailPage,
-  HistoryPage,
   SessionPage,
   WorkoutStartPage,
 } from './features/workout'
 
 /* ─── Placeholder Pages ───────────────────────────────── */
-
-function HomePage() {
-  const { user, profile } = useAuth()
-  return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold text-text">Beranda</h1>
-      <p className="mt-1 text-sm text-muted">Halo, {profile?.username || user?.email}</p>
-      <div className="mt-4 flex flex-col gap-2">
-        <Link
-          to="/history"
-          className="inline-flex h-12 items-center justify-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent"
-        >
-          Riwayat Latihan
-        </Link>
-        <Link
-          to="/exercises"
-          className="inline-flex h-12 items-center justify-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent"
-        >
-          Buka Katalog Gerakan
-        </Link>
-        {profile?.role === 'admin' && (
-          <Link
-            to="/admin/exercises"
-            className="inline-flex h-12 items-center justify-center rounded-sm border border-accent bg-accent/10 px-4 text-xs font-semibold text-accent-ink transition hover:bg-accent/20"
-          >
-            Kelola Gerakan (Admin)
-          </Link>
-        )}
-      </div>
-    </div>
-  )
-}
 
 function NutritionPage() {
   return (
@@ -81,9 +48,15 @@ const router = createBrowserRouter([
           { path: '/', element: <HomePage /> },
           { path: '/workout/start', element: <WorkoutStartPage /> },
           { path: '/workout/:sessionId', element: <SessionPage /> },
-          { path: '/history', element: <HistoryPage /> },
+          {
+            path: '/history',
+            element: <Navigate to="/workout/start?tab=riwayat" replace />,
+          },
           { path: '/history/:sessionId', element: <HistoryDetailPage /> },
-          { path: '/exercises', element: <ExercisesPage /> },
+          {
+            path: '/exercises',
+            element: <Navigate to="/workout/start?tab=gerakan" replace />,
+          },
           { path: '/exercises/:id', element: <ExerciseDetailPage /> },
           { path: '/routines', element: <RoutinesPage /> },
           {

@@ -1,12 +1,13 @@
 export { WorkoutStartPage } from './components/WorkoutStartPage'
 export { SessionPage } from './components/SessionPage'
-export { HistoryPage } from './components/HistoryPage'
+export { HistoryList } from './components/HistoryList'
 export { HistoryDetailPage } from './components/HistoryDetailPage'
 export {
   useAddWorkoutSet,
   useCreateWorkoutSession,
   useDeleteWorkoutSet,
   useFinishWorkoutSession,
+  useRecentWorkoutSessions,
   useUpdateWorkoutSet,
   useWorkoutHistory,
   useWorkoutHistoryPage,

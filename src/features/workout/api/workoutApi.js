@@ -80,6 +80,21 @@ export async function fetchWorkoutHistory() {
   return data ?? []
 }
 
+export async function fetchRecentWorkoutSessionsSummary(limit = 100) {
+  const { data, error } = await supabase
+    .from('workout_sessions')
+    .select('id, routine_id, split_type, session_date, started_at, finished_at')
+    .order('session_date', { ascending: false })
+    .order('started_at', { ascending: false })
+    .limit(limit)
+
+  if (error) {
+    throw error
+  }
+
+  return data ?? []
+}
+
 export async function fetchWorkoutHistoryPage({
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,

@@ -1,4 +1,4 @@
-export { ExercisesPage } from './components/ExercisesPage'
+export { ExerciseCatalog } from './ExerciseCatalog'
 export { ExerciseDetailPage } from './components/ExerciseDetailPage'
 export { AdminExercisesPage } from './components/AdminExercisesPage'
 export { useExercise, useExercises } from './hooks/useExercises'

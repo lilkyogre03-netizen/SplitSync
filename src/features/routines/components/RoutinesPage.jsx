@@ -113,10 +113,10 @@ export function RoutinesPage() {
           <p className="mt-1 text-xs text-muted">
             Buat lewat tombol + di{' '}
             <Link
-              to="/workout/start"
+              to="/workout/start?tab=gerakan"
               className="inline-flex min-h-[48px] items-center font-semibold text-accent-ink underline underline-offset-4 transition hover:opacity-80"
             >
-              halaman Latihan
+              tab Gerakan
             </Link>
             .
           </p>

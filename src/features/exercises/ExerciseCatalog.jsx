@@ -8,11 +8,13 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { Spinner } from '../../../components/ui/Spinner'
-import { useExercises } from '../hooks/useExercises'
-import { getMuscleGroupLabel, MUSCLE_GROUPS } from '../muscleGroups'
+import { Spinner } from '../../components/ui/Spinner'
+import { useExercises } from './hooks/useExercises'
+import { getMuscleGroupLabel, MUSCLE_GROUPS } from './muscleGroups'
 
-export function ExercisesPage() {
+const EXERCISES_BACK_ROUTE = '/workout/start?tab=gerakan'
+
+export function ExerciseCatalog() {
   const {
     data: exercises = [],
     isLoading,
@@ -44,17 +46,7 @@ export function ExercisesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
-      {/* Header */}
-      <header className="mb-4">
-        <h1 className="text-xl font-bold tracking-tight text-text">
-          Katalog Gerakan
-        </h1>
-        <p className="mt-0.5 text-xs text-muted">
-          Ketuk gerakan untuk melihat grafik progres beban dan estimasi 1RM
-        </p>
-      </header>
-
+    <div>
       {/* Search Input */}
       <div className="relative mb-3">
         <Search
@@ -150,10 +142,14 @@ export function ExercisesPage() {
             aria-hidden="true"
           />
           <h2 className="text-sm font-semibold text-text">
-            Tidak ada gerakan yang cocok
+            {exercises.length === 0
+              ? 'Belum ada gerakan di katalog'
+              : 'Tidak ada gerakan yang cocok'}
           </h2>
           <p className="mt-1 text-xs text-muted">
-            Coba ubah kata kunci pencarian atau ganti filter otot.
+            {exercises.length === 0
+              ? 'Daftar gerakan akan tampil di sini setelah ditambahkan.'
+              : 'Coba ubah kata kunci pencarian atau ganti filter otot.'}
           </p>
           {(searchQuery || selectedMuscle !== 'all') && (
             <button
@@ -171,7 +167,7 @@ export function ExercisesPage() {
           <div className="mb-2 flex items-center justify-between text-xs text-muted">
             <span>
               Menampilkan{' '}
-              <span className="font-medium text-text">
+              <span className="font-medium text-text tabular-nums">
                 {filteredExercises.length}
               </span>{' '}
               gerakan
@@ -183,12 +179,13 @@ export function ExercisesPage() {
             )}
           </div>
 
-          {/* Exercise Cards List */}
-          <ul className="space-y-2">
+          {/* Exercise Cards List (padded below so FAB does not cover last item) */}
+          <ul className="space-y-2 pb-24">
             {filteredExercises.map((exercise) => (
               <li key={exercise.id}>
                 <Link
                   to={`/exercises/${exercise.id}`}
+                  state={{ from: EXERCISES_BACK_ROUTE }}
                   className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-md border border-border bg-surface p-3.5 transition-colors hover:border-accent active:scale-[0.99]"
                 >
                   <div className="min-w-0 flex-1">
