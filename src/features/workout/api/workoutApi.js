@@ -1,4 +1,20 @@
+import { DEFAULT_PAGE_SIZE, getPaginationMeta } from '../../../lib/pagination'
 import { supabase } from '../../../lib/supabase'
+
+const WORKOUT_HISTORY_SELECT = `
+  id,
+  user_id,
+  routine_id,
+  split_type,
+  session_date,
+  started_at,
+  finished_at,
+  workout_logs (
+    id,
+    weight_kg,
+    reps
+  )
+`
 
 export async function createWorkoutSession({ userId, routineId, splitType }) {
   if (!userId) {
@@ -53,22 +69,7 @@ export async function finishWorkoutSession(sessionId) {
 export async function fetchWorkoutHistory() {
   const { data, error } = await supabase
     .from('workout_sessions')
-    .select(
-      `
-      id,
-      user_id,
-      routine_id,
-      split_type,
-      session_date,
-      started_at,
-      finished_at,
-      workout_logs (
-        id,
-        weight_kg,
-        reps
-      )
-    `
-    )
+    .select(WORKOUT_HISTORY_SELECT)
     .order('session_date', { ascending: false })
     .order('started_at', { ascending: false })
 
@@ -77,6 +78,33 @@ export async function fetchWorkoutHistory() {
   }
 
   return data ?? []
+}
+
+export async function fetchWorkoutHistoryPage({
+  page = 1,
+  pageSize = DEFAULT_PAGE_SIZE,
+} = {}) {
+  const { from, to } = getPaginationMeta({
+    page,
+    pageSize,
+    totalItems: Math.max(1, Number(page) || 1) * pageSize,
+  })
+
+  const { data, count, error } = await supabase
+    .from('workout_sessions')
+    .select(WORKOUT_HISTORY_SELECT, { count: 'exact' })
+    .order('session_date', { ascending: false })
+    .order('started_at', { ascending: false })
+    .range(from, to)
+
+  if (error) {
+    throw error
+  }
+
+  return {
+    items: data ?? [],
+    totalCount: count ?? 0,
+  }
 }
 
 export async function fetchWorkoutSessionDetail(sessionId) {

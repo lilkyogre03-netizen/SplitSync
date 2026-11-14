@@ -9,6 +9,7 @@ export {
   useFinishWorkoutSession,
   useUpdateWorkoutSet,
   useWorkoutHistory,
+  useWorkoutHistoryPage,
   useWorkoutSession,
 } from './hooks/useWorkout'
 export * from './api/workoutApi'

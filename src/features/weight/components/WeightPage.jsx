@@ -12,8 +12,10 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
+import { Pagination } from '../../../components/ui/Pagination'
 import { Spinner } from '../../../components/ui/Spinner'
 import { todayJakarta } from '../../../lib/date'
+import { DEFAULT_PAGE_SIZE, paginateItems } from '../../../lib/pagination'
 import { weightLogSchema } from '../../../schemas/weight'
 import { useAuth } from '../../auth'
 import { formatWeightId } from '../../progress'
@@ -72,6 +74,7 @@ export function WeightPage() {
   const deleteMutation = useDeleteWeightLog()
 
   const [selectedRange, setSelectedRange] = useState('30d')
+  const [currentPage, setCurrentPage] = useState(1)
   const [editingEntry, setEditingEntry] = useState(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const [formError, setFormError] = useState(null)
@@ -87,7 +90,10 @@ export function WeightPage() {
     [logs, profile, selectedRange]
   )
 
-  const recentLogs = useMemo(() => logs.slice(0, 14), [logs])
+  const { items: paginatedLogs, meta: paginationMeta } = useMemo(
+    () => paginateItems(logs, currentPage, DEFAULT_PAGE_SIZE),
+    [logs, currentPage]
+  )
 
   const {
     register,
@@ -146,7 +152,11 @@ export function WeightPage() {
         loggedOn: values.logged_on,
       })
 
+      const wasEditing = Boolean(editingEntry)
       setEditingEntry(null)
+      if (!wasEditing) {
+        setCurrentPage(1)
+      }
       reset({
         weight_kg: '',
         logged_on: todayJakarta(),
@@ -170,6 +180,11 @@ export function WeightPage() {
     } catch (err) {
       setDeleteError(getWeightErrorMessage(err, 'delete'))
     }
+  }
+
+  const handlePageChange = (nextPage) => {
+    setConfirmDeleteId(null)
+    setCurrentPage(nextPage)
   }
 
   const { summary } = trendView
@@ -497,13 +512,11 @@ export function WeightPage() {
             )}
           </section>
 
-          {/* Recent 14 Entries List */}
-          <section aria-label="Daftar entri berat badan terbaru">
+          {/* Paginated Entries List (10 per page) */}
+          <section aria-label="Daftar riwayat berat badan">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-text">
-                14 Catatan Terbaru
-              </h2>
-              {recentLogs.length > 0 && (
+              <h2 className="text-sm font-bold text-text">Riwayat Berat</h2>
+              {logs.length > 0 && (
                 <span className="text-xs text-muted">Ketuk untuk mengubah</span>
               )}
             </div>
@@ -522,7 +535,7 @@ export function WeightPage() {
               </div>
             )}
 
-            {recentLogs.length === 0 ? (
+            {logs.length === 0 ? (
               <div className="rounded-md border border-border bg-surface p-6 text-center">
                 <Scale
                   size={32}
@@ -537,8 +550,9 @@ export function WeightPage() {
                 </p>
               </div>
             ) : (
-              <ul className="space-y-2">
-                {recentLogs.map((entry) => {
+              <div>
+                <ul className="space-y-2">
+                  {paginatedLogs.map((entry) => {
                   const isSelected = editingEntry?.id === entry.id
                   const isConfirming = confirmDeleteId === entry.id
                   const dateLabel = formatLoggedDateId(entry.logged_on)
@@ -621,7 +635,18 @@ export function WeightPage() {
                     </li>
                   )
                 })}
-              </ul>
+                </ul>
+
+                <Pagination
+                  currentPage={paginationMeta.currentPage}
+                  totalPages={paginationMeta.totalPages}
+                  totalItems={paginationMeta.totalItems}
+                  startItem={paginationMeta.startItem}
+                  endItem={paginationMeta.endItem}
+                  onPageChange={handlePageChange}
+                  ariaLabel="Navigasi halaman riwayat berat"
+                />
+              </div>
             )}
           </section>
         </div>
