@@ -8,6 +8,7 @@ import { DEFAULT_PAGE_SIZE, parsePositivePage } from '../../../lib/pagination'
 import {
   createWorkoutSession,
   deleteWorkoutSet,
+  fetchRecentWorkoutSessionsSummary,
   fetchWorkoutHistory,
   fetchWorkoutHistoryPage,
   fetchWorkoutSessionDetail,
@@ -44,6 +45,14 @@ export function useWorkoutHistoryPage(
     queryFn: () => fetchWorkoutHistoryPage({ page: safePage, pageSize }),
     enabled: Boolean(userId),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function useRecentWorkoutSessions(userId, limit = 100) {
+  return useQuery({
+    queryKey: ['workout-sessions', userId, 'recent', limit],
+    queryFn: () => fetchRecentWorkoutSessionsSummary(limit),
+    enabled: Boolean(userId),
   })
 }
 

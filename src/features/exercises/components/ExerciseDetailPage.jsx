@@ -24,7 +24,7 @@ export function ExerciseDetailPage() {
   const backHref =
     typeof location.state?.from === 'string' && location.state.from.startsWith('/')
       ? location.state.from
-      : '/exercises'
+      : '/workout/start?tab=gerakan'
 
   const exerciseQuery = useExercise(id)
   const progressQuery = useExerciseProgress(id)

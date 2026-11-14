@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
@@ -33,6 +33,12 @@ function formatSessionDate(dateString) {
 
 export function HistoryDetailPage() {
   const { sessionId } = useParams()
+  const location = useLocation()
+  const backHref =
+    typeof location.state?.from === 'string' && location.state.from.startsWith('/')
+      ? location.state.from
+      : '/workout/start?tab=riwayat'
+
   const {
     data: session,
     isLoading,
@@ -84,7 +90,7 @@ export function HistoryDetailPage() {
               Coba Lagi
             </button>
             <Link
-              to="/history"
+              to={backHref}
               className="flex h-12 w-full items-center justify-center rounded-sm bg-accent text-xs font-semibold text-on-accent transition active:scale-[0.98]"
             >
               Kembali ke Riwayat
@@ -111,7 +117,7 @@ export function HistoryDetailPage() {
             Sesi latihan ini tidak tersedia atau bukan milik akunmu.
           </p>
           <Link
-            to="/history"
+            to={backHref}
             className="mt-6 flex h-[52px] w-full items-center justify-center rounded-sm bg-accent text-sm font-semibold text-on-accent transition active:scale-[0.98]"
           >
             Kembali ke Riwayat
@@ -136,7 +142,7 @@ export function HistoryDetailPage() {
       {/* Header */}
       <header className="mb-5 flex items-center gap-3">
         <Link
-          to="/history"
+          to={backHref}
           aria-label="Kembali ke riwayat latihan"
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-muted transition hover:border-accent hover:text-text active:scale-95"
         >
