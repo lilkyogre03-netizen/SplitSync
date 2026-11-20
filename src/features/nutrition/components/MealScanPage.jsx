@@ -14,6 +14,7 @@ import {
   analyzeMealPhoto,
   getAnalyzeMealErrorMessage,
 } from '../api/nutritionApi'
+import { MealReviewForm } from './MealReviewForm'
 
 const MAX_RAW_FILE_BYTES = 15 * 1024 * 1024 // 15 MB
 const MAX_HINT_LENGTH = 200
@@ -43,6 +44,7 @@ export function MealScanPage() {
 
   const [selectedFile, setSelectedFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState(null)
+  const [compressedBlob, setCompressedBlob] = useState(null)
   const [hint, setHint] = useState('')
   const [errorMessage, setErrorMessage] = useState(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
@@ -69,10 +71,12 @@ export function MealScanPage() {
 
     setErrorMessage(null)
     setAnalysisResult(null)
+    setCompressedBlob(null)
 
     if (!isImageFile(file)) {
       setSelectedFile(null)
       setPreviewUrl(null)
+      setCompressedBlob(null)
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
@@ -85,6 +89,7 @@ export function MealScanPage() {
     if (file.size > MAX_RAW_FILE_BYTES) {
       setSelectedFile(null)
       setPreviewUrl(null)
+      setCompressedBlob(null)
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
@@ -107,6 +112,7 @@ export function MealScanPage() {
 
   const handleTryAgain = () => {
     setAnalysisResult(null)
+    setCompressedBlob(null)
     setErrorMessage(null)
   }
 
@@ -127,6 +133,7 @@ export function MealScanPage() {
     setIsAnalyzing(true)
     setErrorMessage(null)
     setAnalysisResult(null)
+    setCompressedBlob(null)
 
     try {
       let compressed
@@ -147,6 +154,7 @@ export function MealScanPage() {
         hint: trimmedHint,
       })
 
+      setCompressedBlob(compressed.blob)
       setAnalysisResult(result)
     } catch (err) {
       setErrorMessage(getAnalyzeMealErrorMessage(err))
@@ -174,15 +182,25 @@ export function MealScanPage() {
         </Link>
         <div className="min-w-0">
           <h1 className="truncate text-xl font-bold tracking-tight text-text">
-            Scan Makanan
+            {isFoodSuccess ? 'Review Makanan' : 'Scan Makanan'}
           </h1>
           <p className="mt-0.5 text-xs text-muted">
-            Ambil foto makanan untuk estimasi kalori dan protein
+            {isFoodSuccess
+              ? 'Periksa atau ubah item sebelum menyimpan'
+              : 'Ambil foto makanan untuk estimasi kalori dan protein'}
           </p>
         </div>
       </header>
 
-      <form onSubmit={handleAnalyzeSubmit} className="space-y-4" noValidate>
+      {isFoodSuccess ? (
+        <MealReviewForm
+          aiResult={analysisResult}
+          photoBlob={compressedBlob}
+          photoPreviewUrl={previewUrl}
+          onRetake={handleTryAgain}
+        />
+      ) : (
+        <form onSubmit={handleAnalyzeSubmit} className="space-y-4" noValidate>
         {/* Hidden File Input */}
         <input
           ref={fileInputRef}
@@ -284,14 +302,22 @@ export function MealScanPage() {
         {errorMessage && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-md border border-danger/40 bg-surface-2 p-3.5 text-xs text-danger"
+            className="space-y-2 rounded-md border border-danger/40 bg-surface-2 p-3.5 text-xs text-danger"
           >
-            <AlertCircle
-              size={18}
-              className="mt-0.5 shrink-0"
-              aria-hidden="true"
-            />
-            <span className="leading-relaxed">{errorMessage}</span>
+            <div className="flex items-start gap-2.5">
+              <AlertCircle
+                size={18}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="leading-relaxed">{errorMessage}</span>
+            </div>
+            <Link
+              to="/nutrition/new"
+              className="flex h-12 w-full items-center justify-center rounded-sm border border-border bg-surface text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
+            >
+              Catat manual
+            </Link>
           </div>
         )}
 
@@ -334,7 +360,7 @@ export function MealScanPage() {
               </button>
 
               <Link
-                to="/nutrition"
+                to="/nutrition/new"
                 className="flex h-12 items-center justify-center rounded-sm border border-border bg-surface-2 px-3 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
               >
                 Catat manual
@@ -362,26 +388,6 @@ export function MealScanPage() {
           )}
         </button>
       </form>
-
-      {/* Temporary JSON Result Placeholder for Step 7.4 */}
-      {isFoodSuccess && (
-        <section
-          aria-label="Hasil analisis makanan"
-          className="mt-5 space-y-3 rounded-md border border-accent bg-surface p-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-text">
-              Hasil Analisis (Pratinjau JSON)
-            </h2>
-            <span className="rounded-sm border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-accent-ink tabular-nums">
-              Sisa scan: {analysisResult.remaining_scans}
-            </span>
-          </div>
-
-          <pre className="overflow-x-auto rounded-sm border border-border bg-surface-2 p-3 text-xs leading-relaxed text-text tabular-nums">
-            {JSON.stringify(analysisResult, null, 2)}
-          </pre>
-        </section>
       )}
     </div>
   )

@@ -5,7 +5,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage } from './features/auth'
 import { HomePage } from './features/home'
-import { MealScanPage } from './features/nutrition'
+import { MealNewPage, MealScanPage } from './features/nutrition'
 import { ProfilePage } from './features/profile'
 import {
   AdminExercisesPage,
@@ -33,6 +33,12 @@ function NutritionPage() {
         className="mt-4 flex h-[52px] w-full items-center justify-center rounded-sm bg-accent text-sm font-semibold text-on-accent transition active:scale-[0.98]"
       >
         Scan Foto Makanan
+      </Link>
+      <Link
+        to="/nutrition/new"
+        className="mt-2.5 flex h-12 w-full items-center justify-center rounded-sm border border-border bg-surface text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
+      >
+        Catat Manual
       </Link>
     </div>
   )
@@ -78,6 +84,7 @@ const router = createBrowserRouter([
           },
           { path: '/nutrition', element: <NutritionPage /> },
           { path: '/nutrition/scan', element: <MealScanPage /> },
+          { path: '/nutrition/new', element: <MealNewPage /> },
           { path: '/weight', element: <WeightPage /> },
           { path: '/profile', element: <ProfilePage /> },
         ],

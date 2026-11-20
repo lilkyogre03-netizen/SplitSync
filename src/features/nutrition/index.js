@@ -1,2 +1,5 @@
 export { MealScanPage } from './components/MealScanPage'
+export { MealNewPage } from './components/MealNewPage'
+export { MealReviewForm } from './components/MealReviewForm'
+export * from './hooks/useMeals'
 export * from './api/nutritionApi'
