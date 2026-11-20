@@ -1,6 +1,7 @@
 import { supabase } from '../../../lib/supabase'
 
 const MEAL_PHOTOS_BUCKET = 'meal-photos'
+const SIGNED_URL_TTL_SECONDS = 3600
 
 const ANALYZE_ERROR_MESSAGES = {
   daily_limit:
@@ -178,4 +179,88 @@ export function getMealSaveErrorMessage(error) {
   }
 
   return 'Gagal menyimpan catatan makanan. Periksa koneksi lalu coba lagi.'
+}
+
+export async function fetchMealsByDate(loggedOn) {
+  const { data, error } = await supabase
+    .from('meal_logs')
+    .select(
+      'id, user_id, logged_on, logged_at, photo_path, description, est_calories, est_protein_g, est_carbs_g, est_fat_g, ai_confidence, edited_by_user'
+    )
+    .eq('logged_on', loggedOn)
+    .order('logged_at', { ascending: false })
+
+  if (error) {
+    throw error
+  }
+
+  const rows = data ?? []
+  const photoPaths = Array.from(
+    new Set(rows.map((row) => row.photo_path).filter(Boolean))
+  )
+
+  const signedUrlMap = new Map()
+
+  if (photoPaths.length > 0) {
+    try {
+      const { data: signedEntries, error: signedError } = await supabase.storage
+        .from(MEAL_PHOTOS_BUCKET)
+        .createSignedUrls(photoPaths, SIGNED_URL_TTL_SECONDS)
+
+      if (!signedError && Array.isArray(signedEntries)) {
+        for (const entry of signedEntries) {
+          if (entry?.path && entry?.signedUrl && !entry?.error) {
+            signedUrlMap.set(entry.path, entry.signedUrl)
+          }
+        }
+      }
+    } catch {
+      // Keep map empty so meal rows still render with fallback icons
+    }
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    photo_url: row.photo_path ? (signedUrlMap.get(row.photo_path) ?? null) : null,
+  }))
+}
+
+export async function deleteMealLog({ id, photoPath }) {
+  if (!id) {
+    throw new Error('ID catatan makanan tidak valid')
+  }
+
+  const { error: deleteError } = await supabase
+    .from('meal_logs')
+    .delete()
+    .eq('id', id)
+
+  if (deleteError) {
+    throw deleteError
+  }
+
+  if (photoPath) {
+    try {
+      await supabase.storage.from(MEAL_PHOTOS_BUCKET).remove([photoPath])
+    } catch {
+      // Ignore Storage cleanup failure after DB row is deleted
+    }
+  }
+
+  return true
+}
+
+export function getMealListErrorMessage(error, action = 'fetch') {
+  if (!error) return ''
+
+  const code = error.code || ''
+  if (code === '42501') {
+    return 'Kamu tidak memiliki izin untuk mengakses catatan makanan ini.'
+  }
+
+  if (action === 'delete') {
+    return 'Gagal menghapus catatan makanan. Periksa koneksi lalu coba lagi.'
+  }
+
+  return 'Gagal memuat catatan makanan. Periksa koneksi lalu coba lagi.'
 }

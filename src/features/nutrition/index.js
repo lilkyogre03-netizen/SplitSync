@@ -1,3 +1,4 @@
+export { NutritionPage } from './components/NutritionPage'
 export { MealScanPage } from './components/MealScanPage'
 export { MealNewPage } from './components/MealNewPage'
 export { MealReviewForm } from './components/MealReviewForm'

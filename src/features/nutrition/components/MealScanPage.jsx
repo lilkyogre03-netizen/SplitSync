@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
   ArrowLeft,
@@ -10,10 +11,12 @@ import {
 } from 'lucide-react'
 import { Spinner } from '../../../components/ui/Spinner'
 import { compressImage } from '../../../lib/image'
+import { useAuth } from '../../auth'
 import {
   analyzeMealPhoto,
   getAnalyzeMealErrorMessage,
 } from '../api/nutritionApi'
+import { setCachedRemainingScans } from '../hooks/useMeals'
 import { MealReviewForm } from './MealReviewForm'
 
 const MAX_RAW_FILE_BYTES = 15 * 1024 * 1024 // 15 MB
@@ -39,6 +42,8 @@ function formatFileSize(bytes) {
 }
 
 export function MealScanPage() {
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
   const fileInputRef = useRef(null)
   const isSubmittingRef = useRef(false)
 
@@ -154,9 +159,16 @@ export function MealScanPage() {
         hint: trimmedHint,
       })
 
+      if (typeof result?.remaining_scans === 'number') {
+        setCachedRemainingScans(queryClient, user?.id, result.remaining_scans)
+      }
+
       setCompressedBlob(compressed.blob)
       setAnalysisResult(result)
     } catch (err) {
+      if (err?.code === 'daily_limit') {
+        setCachedRemainingScans(queryClient, user?.id, 0)
+      }
       setErrorMessage(getAnalyzeMealErrorMessage(err))
     } finally {
       isSubmittingRef.current = false
