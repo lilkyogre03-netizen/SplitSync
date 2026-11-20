@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage } from './features/auth'
 import { HomePage } from './features/home'
+import { MealNewPage, MealScanPage, NutritionPage } from './features/nutrition'
 import { ProfilePage } from './features/profile'
 import {
   AdminExercisesPage,
@@ -17,17 +18,6 @@ import {
   SessionPage,
   WorkoutStartPage,
 } from './features/workout'
-
-/* ─── Placeholder Pages ───────────────────────────────── */
-
-function NutritionPage() {
-  return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold text-text">Makanan</h1>
-      <p className="mt-1 text-sm text-muted">Ringkasan kalori & protein (segera hadir)</p>
-    </div>
-  )
-}
 
 /* ─── Router ─────────────────────────────────────────── */
 
@@ -68,6 +58,8 @@ const router = createBrowserRouter([
             element: <RoutineFormPage />,
           },
           { path: '/nutrition', element: <NutritionPage /> },
+          { path: '/nutrition/scan', element: <MealScanPage /> },
+          { path: '/nutrition/new', element: <MealNewPage /> },
           { path: '/weight', element: <WeightPage /> },
           { path: '/profile', element: <ProfilePage /> },
         ],
