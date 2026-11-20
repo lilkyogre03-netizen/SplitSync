@@ -20,13 +20,13 @@ import {
   relativeDayLabel,
 } from '../../../lib/relativeDay'
 import { useAuth } from '../../auth'
-import { getMealListErrorMessage, useMealsByDate } from '../../nutrition'
-import { getWeightErrorMessage, useWeightLogs } from '../../weight'
+import { getMealListErrorMessage } from '../../nutrition/api/nutritionApi'
+import { useMealsByDate } from '../../nutrition/hooks/useMeals'
+import { getWeightErrorMessage } from '../../weight/api/weightApi'
+import { useWeightLogs } from '../../weight/hooks/useWeightLogs'
 import { buildWeightTrendView } from '../../weight/weightChartData'
-import {
-  getWorkoutErrorMessage,
-  useRecentWorkoutSessions,
-} from '../../workout'
+import { getWorkoutErrorMessage } from '../../workout/api/workoutApi'
+import { useRecentWorkoutSessions } from '../../workout/hooks/useWorkout'
 
 const STATUS_TONE_CLASSES = {
   success: 'border-success/40 bg-surface-2 text-success',

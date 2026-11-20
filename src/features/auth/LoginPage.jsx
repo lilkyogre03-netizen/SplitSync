@@ -106,7 +106,7 @@ export function LoginPage() {
         Belum punya akun?{' '}
         <Link
           to="/register"
-          className="font-medium text-accent-ink hover:underline focus:outline-none"
+          className="font-medium text-accent-ink hover:underline"
         >
           Daftar sekarang
         </Link>
