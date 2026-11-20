@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:rls": "node --env-file=.env.test scripts/rls-check.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
