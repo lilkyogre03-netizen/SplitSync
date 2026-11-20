@@ -7,7 +7,7 @@ import { useAuth } from './hooks/useAuth'
 import { getAuthErrorMessage } from './api/authApi'
 
 export function LoginPage() {
-  const { signIn } = useAuth()
+  const { signIn, sessionNotice, clearSessionNotice } = useAuth()
   const [apiError, setApiError] = useState(null)
 
   const {
@@ -24,6 +24,7 @@ export function LoginPage() {
 
   const onSubmit = async (values) => {
     setApiError(null)
+    clearSessionNotice()
     const { error } = await signIn(values)
     if (error) {
       setApiError(getAuthErrorMessage(error))
@@ -39,6 +40,15 @@ export function LoginPage() {
         </header>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          {sessionNotice && !apiError && (
+            <div
+              role="alert"
+              className="rounded-sm border border-danger/40 bg-surface-2 p-3 text-sm text-danger"
+            >
+              {sessionNotice}
+            </div>
+          )}
+
           {apiError && (
             <div
               role="alert"

@@ -158,7 +158,7 @@ export function AdminExercisesPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="flex h-10 items-center justify-center gap-1.5 rounded-sm bg-accent px-3.5 text-xs font-semibold text-on-accent transition active:scale-95"
+            className="flex h-12 items-center justify-center gap-1.5 rounded-sm bg-accent px-3.5 text-xs font-semibold text-on-accent transition active:scale-95"
           >
             <Plus size={16} aria-hidden="true" />
             Tambah
@@ -300,7 +300,7 @@ export function AdminExercisesPage() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4"
         >
           <div className="w-full max-w-sm rounded-md border border-border bg-surface p-5 shadow-2xl">
             <h3 className="text-base font-bold text-text">Konfirmasi Hapus</h3>
@@ -327,7 +327,7 @@ export function AdminExercisesPage() {
                   setDeleteError(null)
                 }}
                 disabled={isDeleting}
-                className="flex h-11 flex-1 items-center justify-center rounded-sm border border-border bg-surface-2 text-xs font-semibold text-text transition active:scale-95"
+                className="flex h-12 flex-1 items-center justify-center rounded-sm border border-border bg-surface-2 text-xs font-semibold text-text transition active:scale-95"
               >
                 Batal
               </button>
@@ -335,7 +335,7 @@ export function AdminExercisesPage() {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={isDeleting}
-                className="flex h-11 flex-1 items-center justify-center rounded-sm border border-danger bg-danger/10 text-xs font-semibold text-danger transition hover:bg-danger/20 active:scale-95 disabled:opacity-50"
+                className="flex h-12 flex-1 items-center justify-center rounded-sm border border-danger bg-danger/10 text-xs font-semibold text-danger transition hover:bg-danger/20 active:scale-95 disabled:opacity-50"
               >
                 {isDeleting ? 'Menghapus...' : 'Ya, Hapus'}
               </button>
@@ -357,14 +357,14 @@ export function AdminExercisesPage() {
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Cari gerakan yang dikelola..."
           aria-label="Cari gerakan"
-          className="h-12 w-full rounded-sm border border-border bg-surface-2 pl-10 pr-10 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none"
+          className="h-12 w-full rounded-sm border border-border bg-surface-2 pl-10 pr-12 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
             aria-label="Hapus pencarian"
-            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-muted hover:text-text"
+            className="absolute right-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center text-muted hover:text-text"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -389,13 +389,13 @@ export function AdminExercisesPage() {
           />
           <h2 className="text-sm font-semibold text-danger">Gagal Memuat Gerakan</h2>
           <p className="mt-1 text-xs text-muted">
-            {error?.message || 'Terjadi gangguan saat mengambil data dari database.'}
+            {getExerciseErrorMessage(error, 'fetch')}
           </p>
           <button
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="mt-4 inline-flex h-10 items-center justify-center gap-1.5 rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95"
+            className="mt-4 inline-flex h-12 items-center justify-center gap-1.5 rounded-sm border border-border bg-surface px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95"
           >
             <RotateCw
               size={14}
@@ -420,7 +420,7 @@ export function AdminExercisesPage() {
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="mt-4 inline-flex h-10 items-center justify-center rounded-sm border border-border bg-surface-2 px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95"
+              className="mt-4 inline-flex h-12 items-center justify-center rounded-sm border border-border bg-surface-2 px-4 text-xs font-semibold text-text transition hover:border-accent active:scale-95"
             >
               Reset Pencarian
             </button>
@@ -461,7 +461,7 @@ export function AdminExercisesPage() {
                     type="button"
                     onClick={() => handleOpenEdit(exercise)}
                     aria-label={`Ubah gerakan ${exercise.name}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-sm border border-border bg-surface-2 text-muted transition hover:border-accent hover:text-text active:scale-95"
+                    className="flex h-12 w-12 items-center justify-center rounded-sm border border-border bg-surface-2 text-muted transition hover:border-accent hover:text-text active:scale-95"
                   >
                     <Pencil size={15} aria-hidden="true" />
                   </button>
@@ -472,7 +472,7 @@ export function AdminExercisesPage() {
                       setExerciseToDelete(exercise)
                     }}
                     aria-label={`Hapus gerakan ${exercise.name}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-sm border border-border bg-surface-2 text-muted transition hover:border-danger hover:text-danger active:scale-95"
+                    className="flex h-12 w-12 items-center justify-center rounded-sm border border-border bg-surface-2 text-muted transition hover:border-danger hover:text-danger active:scale-95"
                   >
                     <Trash2 size={15} aria-hidden="true" />
                   </button>

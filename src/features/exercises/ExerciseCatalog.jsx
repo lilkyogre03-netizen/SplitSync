@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react'
 import { Spinner } from '../../components/ui/Spinner'
+import { getExerciseErrorMessage } from './api/exercisesApi'
 import { useExercises } from './hooks/useExercises'
 import { getMuscleGroupLabel, MUSCLE_GROUPS } from './muscleGroups'
 
@@ -117,8 +118,7 @@ export function ExerciseCatalog() {
             Gagal Memuat Gerakan
           </h2>
           <p className="mt-1 text-xs text-muted">
-            {error?.message ||
-              'Terjadi gangguan saat mengambil data gerakan dari database.'}
+            {getExerciseErrorMessage(error, 'fetch')}
           </p>
           <button
             type="button"
