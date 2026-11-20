@@ -171,10 +171,14 @@ export function ExercisePickerSheet({
                 aria-hidden="true"
               />
               <p className="text-sm font-semibold text-text">
-                Tidak ada gerakan yang cocok
+                {exercises.length === 0
+                  ? 'Belum ada gerakan di katalog'
+                  : 'Tidak ada gerakan yang cocok'}
               </p>
               <p className="mt-1 text-xs text-muted">
-                Coba ubah kata kunci pencarian atau filter otot.
+                {exercises.length === 0
+                  ? 'Daftar gerakan akan tampil di sini setelah ditambahkan.'
+                  : 'Coba ubah kata kunci pencarian atau filter otot.'}
               </p>
               {(searchQuery || selectedMuscle !== 'all') && (
                 <button
