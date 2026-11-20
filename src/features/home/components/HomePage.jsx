@@ -9,15 +9,18 @@ import {
   Scale,
   Shield,
   Target,
+  UtensilsCrossed,
 } from 'lucide-react'
 import { Spinner } from '../../../components/ui/Spinner'
 import { todayJakarta } from '../../../lib/date'
+import { remaining, sumMeals } from '../../../lib/nutrition'
 import {
   findLatestActiveSession,
   formatRelativeStartedAt,
   relativeDayLabel,
 } from '../../../lib/relativeDay'
 import { useAuth } from '../../auth'
+import { getMealListErrorMessage, useMealsByDate } from '../../nutrition'
 import { getWeightErrorMessage, useWeightLogs } from '../../weight'
 import { buildWeightTrendView } from '../../weight/weightChartData'
 import {
@@ -355,6 +358,226 @@ function WeightSummaryCard({ userId, profile }) {
   )
 }
 
+function formatNumberId(value) {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return '0'
+  return String(num).replace('.', ',')
+}
+
+function toPositiveTargetOrNull(value) {
+  if (value === null || value === undefined || value === '') {
+    return null
+  }
+  const num = Number(value)
+  return Number.isFinite(num) && num > 0 ? num : null
+}
+
+function CompactProgressRow({
+  label,
+  unit,
+  consumed,
+  target,
+  barColorClass,
+  statusTextClass,
+  statusLabel,
+}) {
+  const pct =
+    target !== null ? Math.min(100, Math.round((consumed / target) * 100)) : 0
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="font-semibold text-text">{label}</span>
+        <span className="font-bold text-text tabular-nums">
+          {formatNumberId(consumed)}
+          {target !== null ? ` / ${formatNumberId(target)} ${unit}` : ` ${unit}`}
+        </span>
+      </div>
+
+      {target !== null && (
+        <>
+          <div className="h-2 w-full overflow-hidden rounded-sm bg-accent-dim">
+            <div
+              className={`h-full rounded-sm transition-all ${barColorClass}`}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          {statusLabel && (
+            <p className={`text-[11px] font-medium tabular-nums ${statusTextClass}`}>
+              {statusLabel}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+function NutritionSummaryCard({ userId, profile }) {
+  const todayStr = todayJakarta()
+  const {
+    data: meals = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useMealsByDate(userId, todayStr)
+
+  const totals = sumMeals(meals)
+  const calorieTarget = toPositiveTargetOrNull(profile?.daily_calorie_target)
+  const proteinTarget = toPositiveTargetOrNull(profile?.daily_protein_target_g)
+
+  const calorieRemaining = remaining(totals.calories, calorieTarget)
+  const proteinRemaining = remaining(totals.protein_g, proteinTarget)
+
+  const isCalorieOver = calorieRemaining?.over === true
+  const isProteinReached =
+    proteinRemaining !== null &&
+    (proteinRemaining.over || proteinRemaining.amount === 0)
+
+  const calorieStatusLabel = calorieRemaining
+    ? isCalorieOver
+      ? `Lebih ${formatNumberId(calorieRemaining.amount)} kkal`
+      : `Sisa ${formatNumberId(calorieRemaining.amount)} kkal`
+    : ''
+
+  const proteinStatusLabel = proteinRemaining
+    ? isProteinReached
+      ? proteinRemaining.over
+        ? `Target tercapai (+${formatNumberId(proteinRemaining.amount)} g)`
+        : 'Target tercapai'
+      : `Sisa ${formatNumberId(proteinRemaining.amount)} g`
+    : ''
+
+  return (
+    <section
+      aria-label="Ringkasan makanan hari ini"
+      className="space-y-3 rounded-md border border-border bg-surface p-4"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <UtensilsCrossed
+            size={18}
+            className="text-accent-ink"
+            aria-hidden="true"
+          />
+          <h2 className="text-sm font-bold text-text">Makanan Hari Ini</h2>
+        </div>
+
+        {!isLoading && !isError && meals.length > 0 && (
+          <span className="text-[11px] font-medium text-muted tabular-nums">
+            {meals.length} catatan
+          </span>
+        )}
+      </div>
+
+      {isLoading ? (
+        <div className="flex items-center justify-center gap-2.5 py-6 text-muted">
+          <Spinner size="sm" />
+          <span className="text-xs">Memuat ringkasan makanan...</span>
+        </div>
+      ) : isError ? (
+        <CardErrorState
+          title="Gagal Memuat Makanan"
+          message={getMealListErrorMessage(error, 'fetch')}
+          onRetry={() => void refetch()}
+          isRetrying={isFetching}
+        />
+      ) : (
+        <div className="space-y-3">
+          {meals.length === 0 ? (
+            <div className="space-y-3">
+              <div className="rounded-sm border border-border bg-surface-2 p-3.5">
+                <p className="text-xs text-muted">
+                  Belum ada catatan makanan hari ini.
+                </p>
+              </div>
+              <Link
+                to="/nutrition"
+                className="flex h-12 w-full items-center justify-between rounded-sm border border-border bg-surface-2 px-3.5 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.99]"
+              >
+                <span>Catat atau scan makanan</span>
+                <ChevronRight
+                  size={16}
+                  className="shrink-0 text-muted"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          ) : (
+            <>
+              <div className="space-y-3 rounded-sm border border-border bg-surface-2 p-3">
+                <CompactProgressRow
+                  label="Kalori"
+                  unit="kkal"
+                  consumed={totals.calories}
+                  target={calorieTarget}
+                  barColorClass={isCalorieOver ? 'bg-danger' : 'bg-accent'}
+                  statusTextClass={isCalorieOver ? 'text-danger' : 'text-muted'}
+                  statusLabel={calorieStatusLabel}
+                />
+
+                <CompactProgressRow
+                  label="Protein"
+                  unit="g"
+                  consumed={totals.protein_g}
+                  target={proteinTarget}
+                  barColorClass={isProteinReached ? 'bg-success' : 'bg-accent'}
+                  statusTextClass={
+                    isProteinReached ? 'text-success' : 'text-muted'
+                  }
+                  statusLabel={proteinStatusLabel}
+                />
+              </div>
+
+              <Link
+                to="/nutrition"
+                className="flex h-12 w-full items-center justify-between rounded-sm border border-border bg-surface-2 px-3.5 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.99]"
+              >
+                <span>Lihat &amp; catat makanan</span>
+                <ChevronRight
+                  size={16}
+                  className="shrink-0 text-muted"
+                  aria-hidden="true"
+                />
+              </Link>
+            </>
+          )}
+
+          {(calorieTarget === null || proteinTarget === null) && (
+            <Link
+              to="/profile"
+              className="flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-sm border border-border bg-surface-2 px-3.5 py-2.5 transition hover:border-accent active:scale-[0.99]"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <Target
+                  size={16}
+                  className="shrink-0 text-accent-ink"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-text">
+                    Target kalori atau protein belum diisi
+                  </p>
+                  <p className="truncate text-[11px] text-muted">
+                    Atur target harian di Profil
+                  </p>
+                </div>
+              </div>
+              <ChevronRight
+                size={16}
+                className="shrink-0 text-muted"
+                aria-hidden="true"
+              />
+            </Link>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
 export function HomePage() {
   const { user, profile } = useAuth()
   const username = profile?.username?.trim()
@@ -371,6 +594,7 @@ export function HomePage() {
       <div className="space-y-4">
         <WorkoutSummaryCard userId={user?.id} />
         <WeightSummaryCard userId={user?.id} profile={profile} />
+        <NutritionSummaryCard userId={user?.id} profile={profile} />
 
         {profile?.role === 'admin' && (
           <Link
