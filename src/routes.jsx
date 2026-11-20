@@ -1,10 +1,11 @@
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Link, Navigate, RouterProvider } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { AdminRoute } from './components/layout/AdminRoute'
 import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { PublicRoute } from './components/layout/PublicRoute'
 import { LoginPage, RegisterPage } from './features/auth'
 import { HomePage } from './features/home'
+import { MealScanPage } from './features/nutrition'
 import { ProfilePage } from './features/profile'
 import {
   AdminExercisesPage,
@@ -22,9 +23,17 @@ import {
 
 function NutritionPage() {
   return (
-    <div className="p-4">
+    <div className="min-h-screen bg-bg px-4 pb-8 pt-6 text-text">
       <h1 className="text-xl font-bold text-text">Makanan</h1>
-      <p className="mt-1 text-sm text-muted">Ringkasan kalori & protein (segera hadir)</p>
+      <p className="mt-1 text-xs text-muted">
+        Ringkasan kalori &amp; protein (segera hadir)
+      </p>
+      <Link
+        to="/nutrition/scan"
+        className="mt-4 flex h-[52px] w-full items-center justify-center rounded-sm bg-accent text-sm font-semibold text-on-accent transition active:scale-[0.98]"
+      >
+        Scan Foto Makanan
+      </Link>
     </div>
   )
 }
@@ -68,6 +77,7 @@ const router = createBrowserRouter([
             element: <RoutineFormPage />,
           },
           { path: '/nutrition', element: <NutritionPage /> },
+          { path: '/nutrition/scan', element: <MealScanPage /> },
           { path: '/weight', element: <WeightPage /> },
           { path: '/profile', element: <ProfilePage /> },
         ],
