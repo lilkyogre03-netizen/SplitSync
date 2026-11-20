@@ -1,5 +1,7 @@
 import { supabase } from '../../../lib/supabase'
 
+const MEAL_PHOTOS_BUCKET = 'meal-photos'
+
 const ANALYZE_ERROR_MESSAGES = {
   daily_limit:
     'Batas scan hari ini sudah habis, coba lagi besok atau catat manual',
@@ -87,4 +89,93 @@ export function getAnalyzeMealErrorMessage(error) {
   }
 
   return 'Gagal menganalisis foto makanan. Periksa koneksi lalu coba lagi.'
+}
+
+export async function createMealLog({
+  userId,
+  loggedOn,
+  description,
+  totals,
+  aiConfidence = null,
+  editedByUser = false,
+  photoBlob = null,
+  savePhoto = false,
+}) {
+  if (!userId) {
+    throw new Error('Sesi pengguna tidak ditemukan')
+  }
+
+  let uploadedPhotoPath = null
+
+  if (savePhoto && photoBlob) {
+    const fileId = crypto.randomUUID()
+    const photoPath = `${userId}/${fileId}.jpg`
+
+    const { error: uploadError } = await supabase.storage
+      .from(MEAL_PHOTOS_BUCKET)
+      .upload(photoPath, photoBlob, {
+        contentType: 'image/jpeg',
+        upsert: false,
+      })
+
+    if (uploadError) {
+      uploadError.stage = 'upload'
+      throw uploadError
+    }
+
+    uploadedPhotoPath = photoPath
+  }
+
+  const { data, error: insertError } = await supabase
+    .from('meal_logs')
+    .insert({
+      user_id: userId,
+      logged_on: loggedOn,
+      photo_path: uploadedPhotoPath,
+      description: description || null,
+      est_calories: Math.round(Number(totals?.calories) || 0),
+      est_protein_g: Number(totals?.protein_g) || 0,
+      est_carbs_g: Number(totals?.carbs_g) || 0,
+      est_fat_g: Number(totals?.fat_g) || 0,
+      ai_confidence: aiConfidence ?? null,
+      edited_by_user: Boolean(editedByUser),
+    })
+    .select(
+      'id, user_id, logged_on, logged_at, photo_path, description, est_calories, est_protein_g, est_carbs_g, est_fat_g, ai_confidence, edited_by_user'
+    )
+    .single()
+
+  if (insertError) {
+    if (uploadedPhotoPath) {
+      try {
+        await supabase.storage
+          .from(MEAL_PHOTOS_BUCKET)
+          .remove([uploadedPhotoPath])
+      } catch {
+        // Ignore cleanup errors to preserve the original insert error
+      }
+    }
+    throw insertError
+  }
+
+  return data
+}
+
+export function getMealSaveErrorMessage(error) {
+  if (!error) return ''
+
+  if (error.stage === 'upload') {
+    return 'Gagal mengunggah foto makanan. Periksa koneksi lalu coba lagi.'
+  }
+
+  const code = error.code || ''
+  if (code === '42501') {
+    return 'Kamu tidak memiliki izin untuk menyimpan catatan makanan ini.'
+  }
+
+  if (code === '23514') {
+    return 'Nilai kalori, makronutrisi, atau tanggal berada di luar batas yang diizinkan.'
+  }
+
+  return 'Gagal menyimpan catatan makanan. Periksa koneksi lalu coba lagi.'
 }
