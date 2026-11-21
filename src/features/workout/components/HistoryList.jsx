@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
@@ -8,6 +8,7 @@ import {
   Play,
   Plus,
   RotateCw,
+  Trash2,
 } from 'lucide-react'
 import { Pagination } from '../../../components/ui/Pagination'
 import { Spinner } from '../../../components/ui/Spinner'
@@ -18,7 +19,10 @@ import {
 } from '../../../lib/pagination'
 import { useAuth } from '../../auth'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
-import { useWorkoutHistoryPage } from '../hooks/useWorkout'
+import {
+  useDeleteWorkoutSession,
+  useWorkoutHistoryPage,
+} from '../hooks/useWorkout'
 import {
   calculateSessionDurationSeconds,
   calculateTotalVolume,
@@ -38,10 +42,40 @@ function formatSessionDate(dateString) {
   }).format(parsed)
 }
 
+function InlineDeleteConfirm({ message, isDeleting, onCancel, onConfirm }) {
+  return (
+    <div className="mt-3 space-y-2.5 border-t border-border pt-3">
+      <p className="text-xs font-medium text-danger">{message}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          disabled={isDeleting}
+          onClick={onCancel}
+          className="h-12 rounded-sm border border-border bg-surface-2 px-3 text-xs font-semibold text-text transition hover:border-accent disabled:opacity-50"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          disabled={isDeleting}
+          onClick={onConfirm}
+          className="inline-flex h-12 items-center justify-center gap-1.5 rounded-sm border border-danger bg-danger/15 px-3 text-xs font-semibold text-danger transition hover:bg-danger/25 disabled:opacity-50"
+        >
+          {isDeleting && <Spinner size="sm" />}
+          <span>{isDeleting ? 'Menghapus...' : 'Hapus'}</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function HistoryList() {
   const { user } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedPage = parsePositivePage(searchParams.get('page'), 1)
+
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [deleteError, setDeleteError] = useState(null)
 
   const {
     data,
@@ -52,6 +86,8 @@ export function HistoryList() {
     isFetching,
     isPlaceholderData,
   } = useWorkoutHistoryPage(user?.id, requestedPage, DEFAULT_PAGE_SIZE)
+
+  const deleteSessionMutation = useDeleteWorkoutSession()
 
   const sessions = data?.items ?? []
   const totalCount = data?.totalCount ?? 0
@@ -100,8 +136,28 @@ export function HistoryList() {
     } else {
       nextParams.set('page', String(clampedPage))
     }
+    setConfirmDeleteId(null)
+    setDeleteError(null)
     setSearchParams(nextParams)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleToggleDeleteConfirm = (sessionId) => {
+    if (deleteSessionMutation.isPending) return
+    setDeleteError(null)
+    setConfirmDeleteId((prev) => (prev === sessionId ? null : sessionId))
+  }
+
+  const handleConfirmDelete = async (sessionId) => {
+    if (!sessionId || deleteSessionMutation.isPending) return
+    setDeleteError(null)
+
+    try {
+      await deleteSessionMutation.mutateAsync(sessionId)
+      setConfirmDeleteId(null)
+    } catch (err) {
+      setDeleteError(getWorkoutErrorMessage(err, 'delete_session'))
+    }
   }
 
   const isPaging = isPlaceholderData && isFetching
@@ -180,6 +236,16 @@ export function HistoryList() {
 
   return (
     <div>
+      {deleteError && (
+        <div
+          role="alert"
+          className="mb-3 flex items-center gap-2 rounded-sm border border-danger/40 bg-surface-2 p-3 text-xs text-danger"
+        >
+          <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+          <span>{deleteError}</span>
+        </div>
+      )}
+
       <ul
         className={`space-y-3 transition-opacity ${
           isPaging ? 'opacity-60' : 'opacity-100'
@@ -195,6 +261,14 @@ export function HistoryList() {
           )
           const durationLabel = formatSessionDuration(durationSec)
           const totalVolume = calculateTotalVolume(logs)
+          const isConfirming = confirmDeleteId === item.id
+          const isDeletingThis =
+            deleteSessionMutation.isPending &&
+            deleteSessionMutation.variables === item.id
+          const confirmMessage =
+            setCount > 0
+              ? `Hapus sesi ini? Semua ${setCount} set akan ikut terhapus.`
+              : 'Hapus sesi kosong ini?'
 
           if (!isFinished) {
             return (
@@ -219,7 +293,7 @@ export function HistoryList() {
                 <div className="flex gap-2 border-t border-border pt-3">
                   <Link
                     to={`/workout/${item.id}`}
-                    className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-on-accent transition active:scale-[0.98]"
+                    className="flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-on-accent transition active:scale-[0.98]"
                   >
                     <Play size={14} aria-hidden="true" />
                     <span>Lanjutkan</span>
@@ -227,45 +301,87 @@ export function HistoryList() {
                   <Link
                     to={`/history/${item.id}`}
                     state={{ from: detailBackUrl }}
-                    className="flex h-12 min-w-[48px] items-center justify-center rounded-sm border border-border bg-surface-2 px-3.5 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
+                    className="flex h-12 min-w-[48px] shrink-0 items-center justify-center rounded-sm border border-border bg-surface-2 px-3.5 text-xs font-semibold text-text transition hover:border-accent active:scale-[0.98]"
                   >
                     Detail
                   </Link>
+                  <button
+                    type="button"
+                    disabled={deleteSessionMutation.isPending}
+                    onClick={() => handleToggleDeleteConfirm(item.id)}
+                    aria-label={`Hapus sesi ${item.split_type}`}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-2 text-muted transition hover:border-danger hover:text-danger active:scale-95 disabled:opacity-50"
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
                 </div>
+
+                {isConfirming && (
+                  <InlineDeleteConfirm
+                    message={confirmMessage}
+                    isDeleting={isDeletingThis}
+                    onCancel={() => setConfirmDeleteId(null)}
+                    onConfirm={() => void handleConfirmDelete(item.id)}
+                  />
+                )}
               </li>
             )
           }
 
           return (
-            <li key={item.id}>
-              <Link
-                to={`/history/${item.id}`}
-                state={{ from: detailBackUrl }}
-                className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-md border border-border bg-surface p-4 transition hover:border-accent active:scale-[0.99]"
-              >
-                <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-base font-bold text-text">
-                    {item.split_type}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {formatSessionDate(item.session_date)}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted tabular-nums">
-                    <span>{setCount} set</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock size={12} aria-hidden="true" />
-                      {durationLabel}
-                    </span>
-                    <span>{totalVolume} kg</span>
+            <li
+              key={item.id}
+              className="rounded-md border border-border bg-surface p-4"
+            >
+              <div className="flex items-center gap-2.5">
+                <Link
+                  to={`/history/${item.id}`}
+                  state={{ from: detailBackUrl }}
+                  className="flex min-h-[48px] min-w-0 flex-1 items-center justify-between gap-2 rounded-sm transition hover:text-accent-ink active:scale-[0.99]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-base font-bold text-text">
+                      {item.split_type}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {formatSessionDate(item.session_date)}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted tabular-nums">
+                      <span>{setCount} set</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock size={12} aria-hidden="true" />
+                        {durationLabel}
+                      </span>
+                      <span>{totalVolume} kg</span>
+                    </div>
                   </div>
-                </div>
 
-                <ChevronRight
-                  size={18}
-                  className="shrink-0 text-muted"
-                  aria-hidden="true"
+                  <ChevronRight
+                    size={18}
+                    className="shrink-0 text-muted"
+                    aria-hidden="true"
+                  />
+                </Link>
+
+                <button
+                  type="button"
+                  disabled={deleteSessionMutation.isPending}
+                  onClick={() => handleToggleDeleteConfirm(item.id)}
+                  aria-label={`Hapus sesi ${item.split_type}`}
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-2 text-muted transition hover:border-danger hover:text-danger active:scale-95 disabled:opacity-50"
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                </button>
+              </div>
+
+              {isConfirming && (
+                <InlineDeleteConfirm
+                  message={confirmMessage}
+                  isDeleting={isDeletingThis}
+                  onCancel={() => setConfirmDeleteId(null)}
+                  onConfirm={() => void handleConfirmDelete(item.id)}
                 />
-              </Link>
+              )}
             </li>
           )
         })}

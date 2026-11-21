@@ -5,6 +5,7 @@ export { HistoryDetailPage } from './components/HistoryDetailPage'
 export {
   useAddWorkoutSet,
   useCreateWorkoutSession,
+  useDeleteWorkoutSession,
   useDeleteWorkoutSet,
   useFinishWorkoutSession,
   useRecentWorkoutSessions,

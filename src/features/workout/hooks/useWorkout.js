@@ -7,6 +7,7 @@ import {
 import { DEFAULT_PAGE_SIZE, parsePositivePage } from '../../../lib/pagination'
 import {
   createWorkoutSession,
+  deleteWorkoutSession,
   deleteWorkoutSet,
   fetchRecentWorkoutSessionsSummary,
   fetchWorkoutHistory,
@@ -77,6 +78,22 @@ export function useFinishWorkoutSession() {
       queryClient.invalidateQueries({
         queryKey: ['workout-session', sessionId],
       })
+      queryClient.invalidateQueries({ queryKey: ['last-performance'] })
+      queryClient.invalidateQueries({ queryKey: ['exercise-progress'] })
+    },
+  })
+}
+
+export function useDeleteWorkoutSession() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (sessionId) => deleteWorkoutSession(sessionId),
+    onSuccess: (_data, sessionId) => {
+      queryClient.removeQueries({
+        queryKey: ['workout-session', sessionId],
+      })
+      queryClient.invalidateQueries({ queryKey: ['workout-sessions'] })
       queryClient.invalidateQueries({ queryKey: ['last-performance'] })
       queryClient.invalidateQueries({ queryKey: ['exercise-progress'] })
     },
