@@ -149,7 +149,7 @@ function StartWorkoutTab({ userId }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24">
       {startError && (
         <div
           role="alert"
@@ -367,14 +367,13 @@ export function WorkoutStartPage() {
         aria-labelledby={`latihan-tab-${activeTab}`}
       >
         {activeTab === 'mulai' && <StartWorkoutTab userId={user?.id} />}
-        {activeTab === 'gerakan' && (
-          <>
-            <ExerciseCatalog />
-            <Fab to="/routines/new" ariaLabel="Buat rutinitas" />
-          </>
-        )}
+        {activeTab === 'gerakan' && <ExerciseCatalog />}
         {activeTab === 'riwayat' && <HistoryList />}
       </div>
+
+      {(activeTab === 'mulai' || activeTab === 'gerakan') && (
+        <Fab to="/routines/new" ariaLabel="Buat rutinitas" />
+      )}
     </div>
   )
 }
