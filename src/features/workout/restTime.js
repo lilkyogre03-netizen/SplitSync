@@ -2,21 +2,36 @@ export const DEFAULT_REST_SECONDS = 90
 export const EXTRA_REST_SECONDS = 30
 export const MAX_REST_SECONDS = 3600
 
-export function calculateRestSeconds(previousSavedAt, nowMs = Date.now()) {
+function parseTimestampMs(value) {
+  if (value === null || value === undefined) {
+    return NaN
+  }
+
+  return typeof value === 'number' ? value : Date.parse(value)
+}
+
+export function calculateRestSeconds(
+  previousSavedAt,
+  nowMs = Date.now(),
+  restEndedAt = null
+) {
   if (previousSavedAt === null || previousSavedAt === undefined) {
     return null
   }
 
-  const prevMs =
-    typeof previousSavedAt === 'number'
-      ? previousSavedAt
-      : Date.parse(previousSavedAt)
+  const prevMs = parseTimestampMs(previousSavedAt)
 
   if (!Number.isFinite(prevMs) || !Number.isFinite(nowMs)) {
     return null
   }
 
-  const diffSeconds = Math.floor((nowMs - prevMs) / 1000)
+  const endedMs = parseTimestampMs(restEndedAt)
+  const effectiveEndMs =
+    Number.isFinite(endedMs) && endedMs >= prevMs && endedMs <= nowMs
+      ? endedMs
+      : nowMs
+
+  const diffSeconds = Math.floor((effectiveEndMs - prevMs) / 1000)
 
   if (diffSeconds < 0) {
     return 0

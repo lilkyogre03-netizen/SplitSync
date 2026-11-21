@@ -30,6 +30,7 @@ export function ExerciseSetCard({
   lastPerformanceQuery,
   exerciseProgressQuery,
   previousSetSavedAt,
+  restEndedAt = null,
   onSetSaved,
 }) {
   const addSetMutation = useAddWorkoutSet(sessionId)
@@ -174,7 +175,8 @@ export function ExerciseSetCard({
     const submitTimestampMs = Date.now()
     const restSeconds = calculateRestSeconds(
       previousSetSavedAt,
-      submitTimestampMs
+      submitTimestampMs,
+      restEndedAt
     )
     const isPrSet = isPersonalRecord({
       weightKg: values.weight_kg,
