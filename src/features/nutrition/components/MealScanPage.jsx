@@ -20,7 +20,7 @@ import { setCachedRemainingScans } from '../hooks/useMeals'
 import { MealReviewForm } from './MealReviewForm'
 
 const MAX_RAW_FILE_BYTES = 15 * 1024 * 1024 // 15 MB
-const MAX_HINT_LENGTH = 200
+const MAX_HINT_LENGTH = 400
 const IMAGE_EXTENSION_REGEX = /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i
 
 function isImageFile(file) {
@@ -130,7 +130,7 @@ export function MealScanPage() {
 
     const trimmedHint = hint.trim()
     if (trimmedHint.length > MAX_HINT_LENGTH) {
-      setErrorMessage('Petunjuk tambahan maksimal 200 karakter.')
+      setErrorMessage('Catatan tambahan maksimal 400 karakter.')
       return
     }
 
@@ -283,7 +283,7 @@ export function MealScanPage() {
 
         {/* Optional Hint Input */}
         <section
-          aria-label="Petunjuk makanan"
+          aria-label="Catatan tambahan makanan"
           className="rounded-md border border-border bg-surface p-4"
         >
           <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -291,23 +291,32 @@ export function MealScanPage() {
               htmlFor="meal-hint-input"
               className="text-xs font-medium text-muted"
             >
-              Petunjuk tambahan (opsional)
+              Catatan tambahan untuk AI (opsional)
             </label>
             <span className="text-[11px] text-muted tabular-nums">
               {hint.length}/{MAX_HINT_LENGTH}
             </span>
           </div>
 
-          <input
+          <textarea
             id="meal-hint-input"
-            type="text"
+            rows={3}
             value={hint}
             maxLength={MAX_HINT_LENGTH}
             disabled={isAnalyzing}
             onChange={handleHintChange}
-            placeholder="Misal: nasi padang rendang, nasi setengah porsi"
-            className="h-12 w-full rounded-sm border border-border bg-surface-2 px-3 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none disabled:opacity-50"
+            aria-describedby="meal-hint-help"
+            placeholder="Misal: dada ayam 150g panggang tanpa minyak, nasi 100g, pakai 1 sdm kecap manis"
+            className="min-h-[88px] w-full resize-none rounded-sm border border-border bg-surface-2 px-3 py-2.5 text-sm leading-relaxed text-text placeholder:text-muted focus:border-accent focus:outline-none disabled:opacity-50"
           />
+
+          <p
+            id="meal-hint-help"
+            className="mt-1.5 text-[11px] leading-relaxed text-muted"
+          >
+            Tulis gramasi, cara masak, atau bahan tersembunyi (minyak, saus,
+            gula) agar estimasi AI lebih akurat.
+          </p>
         </section>
 
         {/* Error Alert */}
