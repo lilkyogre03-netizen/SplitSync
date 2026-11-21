@@ -6,14 +6,15 @@ import {
   getRemainingSeconds,
 } from '../restTime'
 
-function RestTimerBarContent({ timer, onAddSeconds, onSkip }) {
+function RestTimerBarContent({ timer, onAddSeconds, onSkip, onComplete }) {
   const [nowMs, setNowMs] = useState(timer.startedAt)
 
   useEffect(() => {
     const tick = () => {
       const currentNow = Date.now()
       if (currentNow >= timer.endAt) {
-        onSkip()
+        const endHandler = onComplete ?? onSkip
+        endHandler?.(timer.endAt)
         return
       }
       setNowMs(currentNow)
@@ -25,7 +26,11 @@ function RestTimerBarContent({ timer, onAddSeconds, onSkip }) {
     return () => {
       window.clearInterval(intervalId)
     }
-  }, [timer.endAt, onSkip])
+  }, [timer.endAt, onComplete, onSkip])
+
+  const handleSkipClick = () => {
+    onSkip?.(Math.min(Date.now(), timer.endAt))
+  }
 
   const remainingSeconds = getRemainingSeconds(timer.endAt, nowMs)
   const remainingMs = Math.max(0, timer.endAt - nowMs)
@@ -77,7 +82,7 @@ function RestTimerBarContent({ timer, onAddSeconds, onSkip }) {
 
           <button
             type="button"
-            onClick={onSkip}
+            onClick={handleSkipClick}
             className="inline-flex h-12 min-w-[48px] items-center justify-center gap-1.5 rounded-sm bg-accent px-3 text-xs font-semibold text-on-accent transition active:scale-95"
           >
             <SkipForward size={14} aria-hidden="true" />
@@ -89,7 +94,7 @@ function RestTimerBarContent({ timer, onAddSeconds, onSkip }) {
   )
 }
 
-export function RestTimerBar({ timer, onAddSeconds, onSkip }) {
+export function RestTimerBar({ timer, onAddSeconds, onSkip, onComplete }) {
   if (!timer) return null
 
   return (
@@ -98,6 +103,7 @@ export function RestTimerBar({ timer, onAddSeconds, onSkip }) {
       timer={timer}
       onAddSeconds={onAddSeconds}
       onSkip={onSkip}
+      onComplete={onComplete}
     />
   )
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertCircle,
@@ -62,11 +62,13 @@ export function SessionPage() {
 
   const [lastSetSavedAt, setLastSetSavedAt] = useState(null)
   const [restTimer, setRestTimer] = useState(null)
+  const [restEndedAt, setRestEndedAt] = useState(null)
   const [finishError, setFinishError] = useState(null)
 
-  const handleSetSaved = (savedAtMs) => {
+  const handleSetSaved = useCallback((savedAtMs) => {
     const now = savedAtMs ?? Date.now()
     setLastSetSavedAt(now)
+    setRestEndedAt(null)
 
     const durationMs = DEFAULT_REST_SECONDS * 1000
     setRestTimer({
@@ -74,9 +76,9 @@ export function SessionPage() {
       endAt: now + durationMs,
       durationMs,
     })
-  }
+  }, [])
 
-  const handleAddRestSeconds = () => {
+  const handleAddRestSeconds = useCallback(() => {
     const extraMs = EXTRA_REST_SECONDS * 1000
     setRestTimer((prev) => {
       if (!prev) return null
@@ -86,11 +88,16 @@ export function SessionPage() {
         durationMs: prev.durationMs + extraMs,
       }
     })
-  }
+  }, [])
 
-  const handleSkipRest = () => {
+  const handleEndRest = useCallback((endedAtMs) => {
     setRestTimer(null)
-  }
+    setRestEndedAt(
+      typeof endedAtMs === 'number' && Number.isFinite(endedAtMs)
+        ? endedAtMs
+        : Date.now()
+    )
+  }, [])
 
   const handleFinishSession = async () => {
     if (!session?.id || finishMutation.isPending) {
@@ -99,6 +106,7 @@ export function SessionPage() {
 
     setFinishError(null)
     setRestTimer(null)
+    setRestEndedAt(null)
 
     try {
       await finishMutation.mutateAsync(session.id)
@@ -256,6 +264,7 @@ export function SessionPage() {
                 lastPerformanceQuery={lastPerformances[exercise.exercise_id]}
                 exerciseProgressQuery={exercisesProgress[exercise.exercise_id]}
                 previousSetSavedAt={previousSetSavedAt}
+                restEndedAt={restEndedAt}
                 onSetSaved={handleSetSaved}
               />
             )
@@ -293,7 +302,8 @@ export function SessionPage() {
       <RestTimerBar
         timer={restTimer}
         onAddSeconds={handleAddRestSeconds}
-        onSkip={handleSkipRest}
+        onSkip={handleEndRest}
+        onComplete={handleEndRest}
       />
     </div>
   )
