@@ -48,3 +48,10 @@
   --radius-sm: 6px;
   --radius-md: 12px;
 }
+
+@layer base {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+}

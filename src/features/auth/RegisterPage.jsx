@@ -137,7 +137,7 @@ export function RegisterPage() {
         Sudah punya akun?{' '}
         <Link
           to="/login"
-          className="font-medium text-accent-ink hover:underline focus:outline-none"
+          className="font-medium text-accent-ink hover:underline"
         >
           Masuk
         </Link>
