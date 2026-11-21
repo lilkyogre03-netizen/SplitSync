@@ -66,6 +66,23 @@ export async function finishWorkoutSession(sessionId) {
   return data
 }
 
+export async function deleteWorkoutSession(sessionId) {
+  if (!sessionId) {
+    throw new Error('ID sesi tidak valid')
+  }
+
+  const { error } = await supabase
+    .from('workout_sessions')
+    .delete()
+    .eq('id', sessionId)
+
+  if (error) {
+    throw error
+  }
+
+  return true
+}
+
 export async function fetchWorkoutHistory() {
   const { data, error } = await supabase
     .from('workout_sessions')
@@ -355,6 +372,10 @@ export function getWorkoutErrorMessage(error, action = 'fetch') {
 
   if (action === 'delete_set') {
     return 'Gagal menghapus set. Periksa koneksi lalu coba lagi.'
+  }
+
+  if (action === 'delete_session') {
+    return 'Gagal menghapus sesi latihan. Periksa koneksi lalu coba lagi.'
   }
 
   return 'Gagal memuat riwayat sesi latihan. Periksa koneksi lalu coba lagi.'

@@ -1,4 +1,5 @@
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
@@ -6,11 +7,12 @@ import {
   FileX2,
   Play,
   RotateCw,
+  Trash2,
 } from 'lucide-react'
 import { Spinner } from '../../../components/ui/Spinner'
 import { getMuscleGroupLabel } from '../../exercises'
 import { getWorkoutErrorMessage } from '../api/workoutApi'
-import { useWorkoutSession } from '../hooks/useWorkout'
+import { useDeleteWorkoutSession, useWorkoutSession } from '../hooks/useWorkout'
 import {
   calculateSessionDurationSeconds,
   calculateTotalVolume,
@@ -34,10 +36,14 @@ function formatSessionDate(dateString) {
 export function HistoryDetailPage() {
   const { sessionId } = useParams()
   const location = useLocation()
+  const navigate = useNavigate()
   const backHref =
     typeof location.state?.from === 'string' && location.state.from.startsWith('/')
       ? location.state.from
       : '/workout/start?tab=riwayat'
+
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
 
   const {
     data: session,
@@ -47,6 +53,20 @@ export function HistoryDetailPage() {
     refetch,
     isFetching,
   } = useWorkoutSession(sessionId)
+
+  const deleteSessionMutation = useDeleteWorkoutSession()
+
+  const handleConfirmDelete = async () => {
+    if (!session?.id || deleteSessionMutation.isPending) return
+    setDeleteError(null)
+
+    try {
+      await deleteSessionMutation.mutateAsync(session.id)
+      navigate(backHref, { replace: true })
+    } catch (err) {
+      setDeleteError(getWorkoutErrorMessage(err, 'delete_session'))
+    }
+  }
 
   if (isLoading) {
     return (
@@ -273,6 +293,65 @@ export function HistoryDetailPage() {
           ))}
         </div>
       )}
+
+      {/* Delete Session Section */}
+      <div className="mt-6 space-y-3 border-t border-border pt-5">
+        {deleteError && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-sm border border-danger/40 bg-surface-2 p-3 text-xs text-danger"
+          >
+            <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+            <span>{deleteError}</span>
+          </div>
+        )}
+
+        {isConfirmingDelete ? (
+          <div className="space-y-3 rounded-md border border-danger/40 bg-surface p-4">
+            <p className="text-xs font-medium leading-relaxed text-danger">
+              {allLogs.length > 0
+                ? `Hapus sesi ini? Semua ${allLogs.length} set pada sesi ini akan ikut terhapus dan tidak dapat dikembalikan.`
+                : 'Hapus sesi latihan kosong ini?'}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={deleteSessionMutation.isPending}
+                onClick={() => {
+                  setIsConfirmingDelete(false)
+                  setDeleteError(null)
+                }}
+                className="h-12 rounded-sm border border-border bg-surface-2 px-3 text-xs font-semibold text-text transition hover:border-accent disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deleteSessionMutation.isPending}
+                onClick={() => void handleConfirmDelete()}
+                className="inline-flex h-12 items-center justify-center gap-1.5 rounded-sm border border-danger bg-danger/15 px-3 text-xs font-semibold text-danger transition hover:bg-danger/25 disabled:opacity-50"
+              >
+                {deleteSessionMutation.isPending && <Spinner size="sm" />}
+                <span>
+                  {deleteSessionMutation.isPending ? 'Menghapus...' : 'Hapus'}
+                </span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteError(null)
+              setIsConfirmingDelete(true)
+            }}
+            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-sm border border-danger/40 bg-surface px-4 text-sm font-semibold text-danger transition hover:border-danger hover:bg-danger/10 active:scale-[0.98]"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            <span>Hapus sesi</span>
+          </button>
+        )}
+      </div>
     </div>
   )
 }
